@@ -99,6 +99,18 @@
 }
 
 /* ============================================
+   MODAL & DIALOG OVERSCROLL BEHAVIOR
+   ============================================ */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* ============================================
    CELESTIAL COLORS (Custom Properties)
    ============================================ */
 :root {

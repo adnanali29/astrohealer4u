@@ -37,6 +37,7 @@ export default function Footer() {
                 { id: 'home', label: 'Home' },
                 { id: 'consultation', label: 'Consultations' },
                 { id: 'shop', label: 'Shop' },
+                { id: 'blog', label: 'Blog & Remedies' },
                 { id: 'about', label: 'About Us' },
                 { id: 'contact', label: 'Contact' },
                 { id: 'admin', label: 'Admin' },

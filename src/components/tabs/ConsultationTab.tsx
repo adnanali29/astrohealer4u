@@ -1,242 +1,336 @@
 'use client';
 
+import React, { useState, useMemo } from 'react';
 import { useApp } from '@/context/AppContext';
-import { SERVICES, ConsultationService } from '@/lib/data';
+import { ConsultationService } from '@/lib/data';
 import FadedAstrologyBg from '@/components/FadedAstrologyBg';
 
 type ServiceType = ConsultationService;
 
-// ─── Main Component ────────────────────────────────────────────────────────────
+const CONSULTATION_CATEGORIES = [
+  { id: 'all', label: 'All Consultations', icon: '✨' },
+  { id: 'kundli', label: 'Kundli & Complete Chart', icon: '🔭' },
+  { id: 'career', label: 'Career & Business', icon: '💼' },
+  { id: 'marriage', label: 'Marriage & Love Match', icon: '💍' },
+  { id: 'wealth', label: 'Wealth & Financial Growth', icon: '💰' },
+  { id: 'health', label: 'Health & Dosha Remedies', icon: '🌿' },
+];
+
 export default function ConsultationTab() {
-  const { playTone, openBooking, booking, services, contactPhone } = useApp();
+  const { playTone, openBooking, services, contactPhone } = useApp();
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
   const rawNum = contactPhone.replace(/\D/g, '');
   const waNum = rawNum.length === 10 ? `91${rawNum}` : rawNum;
 
-  const openComboWA = () => {
-    playTone(523.25, 'triangle', 0.2);
-    const msg = `🙏 *Combo Offer Enquiry*\n\nHello! I want to book 2 astrology services and avail the 10% discount.\n\nPlease guide me on the best combo for my needs. 🙏`;
-    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
-  };
+  const filteredServices = useMemo(() => {
+    let result = [...services];
+
+    if (selectedCategory !== 'all') {
+      result = result.filter(s => {
+        const text = (s.title + ' ' + s.desc).toLowerCase();
+        if (selectedCategory === 'kundli') return text.includes('chart') || text.includes('kundli') || text.includes('analysis');
+        if (selectedCategory === 'career') return text.includes('career') || text.includes('job') || text.includes('business');
+        if (selectedCategory === 'marriage') return text.includes('marriage') || text.includes('match') || text.includes('love');
+        if (selectedCategory === 'wealth') return text.includes('finance') || text.includes('money') || text.includes('wealth');
+        if (selectedCategory === 'health') return text.includes('health') || text.includes('healing') || text.includes('dosha');
+        return true;
+      });
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(s =>
+        s.title.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q)
+      );
+    }
+
+    return result;
+  }, [services, selectedCategory, searchQuery]);
+
+  // Featured service for Hero Card
+  const heroFeaturedService = useMemo(() => {
+    return services.find(s => s.id === 's1') || services[0];
+  }, [services]);
 
   return (
-    <section className="min-h-screen bg-[#0a0818] text-white relative overflow-hidden">
-      <FadedAstrologyBg opacity={0.16} />
+    <div className="w-full bg-[#FAF9F5] text-stone-900 min-h-[85vh] py-6 sm:py-10 px-4">
+      <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
 
-      {/* ── Seamless Header Content (No boxed hero block, single unified theme) ─── */}
-      <div className="pt-12 pb-6 px-4 text-center relative z-10 font-sans max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 bg-purple-500/20 border border-purple-400/30 text-purple-300 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-1 shadow-md">
-          ✦ Astro Healing Consultations
+        {/* ── ASTROTALK STORE BENCHMARK: ONE SINGLE IMAGE BANNER (NO SUB-CARD) ── */}
+        <div
+          onClick={() => {
+            const target = document.getElementById('consultation-catalog');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="w-full rounded-3xl overflow-hidden shadow-xl border-2 border-amber-400/50 relative cursor-pointer group min-h-[230px] sm:min-h-[280px] md:min-h-[320px] flex items-center bg-stone-950"
+        >
+          {/* Full-bleed background image with subtle zoom on hover */}
+          <div className="absolute inset-0 z-0">
+            <img
+              src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&q=80&w=1600"
+              alt="Vedic Kundli Consultation"
+              className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-700"
+            />
+            {/* Deep gradient overlay on the left for crisp text contrast */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0C0A18] via-[#0C0A18]/85 md:via-[#0C0A18]/75 to-transparent" />
+            {/* Top festive fairy lights / golden border accent */}
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 via-rose-400 to-amber-300 opacity-80" />
+          </div>
+
+          {/* Text Content Directly Overlaid on Banner (No Sub-Cards!) */}
+          <div className="relative z-10 p-6 sm:p-10 md:p-14 max-w-xl space-y-2 sm:space-y-3 text-left">
+            {/* White Tall Headline (matching "NEW ARRIVAL" in Reference Image 2) */}
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black text-white tracking-tight uppercase leading-none drop-shadow-md">
+              VEDIC KUNDLI
+            </h1>
+
+            {/* Golden Subheadline (matching "Divine Idols Collection" in Reference Image 2) */}
+            <p className="text-base sm:text-xl md:text-2xl font-serif font-bold text-[#F5A623] tracking-wide">
+              Direct Guidance by Certified Astrologers
+            </p>
+
+            {/* Tagline (matching "Bring Home Faith, Peace & Positivity" in Reference Image 2) */}
+            <p className="text-xs sm:text-sm text-stone-200 font-light max-w-md leading-relaxed drop-shadow">
+              1-on-1 consultations on Career, Marriage & Dosha Analysis with practical, non-fear Vedic remedies.
+            </p>
+
+            {/* Bright Yellow Pill Button (matching yellow "SHOP NOW" in Reference Image 2) */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const target = document.getElementById('consultation-catalog');
+                  if (target) target.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="px-8 py-3 bg-[#FFB703] hover:bg-[#FFAA00] text-stone-950 text-xs sm:text-sm font-black uppercase tracking-wider rounded-full transition-all shadow-xl hover:scale-105 active:scale-95 inline-flex items-center gap-2"
+              >
+                <span>BOOK NOW</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom Dots Indicator (matching Reference Image 2) */}
+          <div className="absolute bottom-4 left-6 sm:left-10 flex items-center gap-2 z-10">
+            <span className="w-6 h-2 rounded-full bg-[#FFB703] shadow" />
+            <span className="w-2 h-2 rounded-full bg-white/40" />
+            <span className="w-2 h-2 rounded-full bg-white/40" />
+          </div>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-serif font-extrabold leading-tight text-white tracking-wide">
-          Direct Guidance from Masters
-        </h1>
-        <p className="text-purple-200/90 text-xs sm:text-sm font-light leading-relaxed max-w-lg mx-auto">
-          Discover what the stars have in store — personalized guidance via Chat, Call or Video.
-        </p>
-        <div className="pt-2">
-          <a
-            href={`https://wa.me/${waNum}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs sm:text-sm font-bold px-7 py-3 rounded-full shadow-xl transition-all hover:scale-105 active:scale-95"
-          >
-            <WhatsAppIcon className="w-4 h-4 fill-white" />
-            Book on WhatsApp ({contactPhone})
-          </a>
+
+        {/* ── TOOLBAR: SEARCH & CATEGORY FILTER PILLS ──────────────────── */}
+        <div id="consultation-catalog" className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none w-full md:w-auto">
+            {CONSULTATION_CATEGORIES.map(cat => (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  playTone(440, 'sine', 0.08);
+                  setSelectedCategory(cat.id);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 flex items-center gap-1.5 border ${
+                  selectedCategory === cat.id
+                    ? 'bg-stone-900 text-white border-stone-900 shadow-md scale-102'
+                    : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400 hover:text-stone-900 shadow-sm'
+                }`}
+              >
+                <span>{cat.icon}</span>
+                <span>{cat.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Search Bar */}
+          <div className="relative w-full md:w-72 shrink-0">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Search consultations (e.g. Career, Marriage)..."
+              className="w-full pl-9 pr-3 py-2 bg-white border border-stone-300 rounded-full text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 shadow-sm"
+            />
+            <svg className="w-3.5 h-3.5 text-stone-400 absolute left-3.5 top-[11px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
         </div>
-      </div>
 
-      {/* ── Cards Grid (Crisp White Cards on Dark Cosmic BG) ───────────────── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-7 relative z-10">
-        {services.map(service => (
-          <ServiceCard
-            key={service.id}
-            service={service}
-            onBook={openBooking}
-            onCombo={openComboWA}
-            isSelected={booking?.id === service.id}
-          />
-        ))}
-      </div>
-
-      {/* ── Trust Section (Why Choose Us — Clean bottom section, no extra space below) ── */}
-      <div className="py-20 px-6 text-white relative z-10">
-        <div className="max-w-5xl mx-auto text-center space-y-12">
-          <div className="space-y-3">
-            <span className="text-xs uppercase tracking-widest text-amber-300 font-bold block">✦ Divine Alignment & Trust</span>
-            <h2 className="text-3xl md:text-4xl font-bold font-serif uppercase tracking-wider text-white">
-              Why Choose Us?
+        {/* Section Subhead */}
+        <div className="text-center space-y-2 max-w-2xl mx-auto pt-4">
+            <span className="text-[11px] uppercase tracking-widest text-purple-800 font-extrabold block">
+              ✦ Certified Vedic Astrologers
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900">
+              Select Your Consultation Session
             </h2>
-            <div className="w-20 h-1 bg-gradient-to-r from-amber-400 via-purple-500 to-rose-400 mx-auto rounded-full" />
+            <p className="text-xs sm:text-sm text-stone-600 font-light">
+              Select any consultation below to connect 1-on-1 via Chat, Audio Call, or 4K Video with authentic Vedic remedies.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 text-center">
-            {/* Point 1 */}
-            <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">🔒</span>
-              <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
-                100% Confidential & Private
-              </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
-                Your birth details and personal discussions remain strictly private.
-              </p>
-            </div>
+          {/* ── CONSULTATION CARDS GRID (ASTROTALK BENCHMARK: GOLDEN BORDER, NO IMAGES, NO PRICING ON CARD, CHAT NOW) ──── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredServices.map(service => {
+              return (
+                <div
+                  key={service.id}
+                  onClick={() => openBooking(service)}
+                  className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-300 shadow-md hover:border-amber-400 hover:shadow-xl hover:shadow-amber-100/50 transition-all duration-300 flex flex-col justify-between group relative cursor-pointer"
+                >
+                  {/* Top Badge */}
+                  {service.badge && (
+                    <div className="absolute top-4 right-4 bg-amber-500 text-stone-950 text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm">
+                      {service.badge}
+                    </div>
+                  )}
 
-            {/* Point 2 */}
-            <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">🎯</span>
-              <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
-                Accurate & Trusted Guidance
-              </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
-                Empirical Vedic analysis backed by molecular chemistry principles.
-              </p>
-            </div>
+                  <div className="space-y-3.5">
+                    {/* Header Row without face image */}
+                    <div className="space-y-1.5 pr-12">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-700">
+                          Available Today • 10+ Yrs Exp
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-serif font-bold text-stone-900 leading-tight group-hover:text-purple-800 transition-colors">
+                        {service.title}
+                      </h3>
+                      <p className="text-xs text-stone-500 font-light">
+                        Guidance by {service.name} ({service.languages})
+                      </p>
+                    </div>
 
-            {/* Point 3 */}
-            <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">✨</span>
-              <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
-                Personalized Remedies
-              </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
-                Custom crystal grids & practical remedies tailored to your planetary chart.
-              </p>
-            </div>
+                    {/* Summary Description */}
+                    <p className="text-xs text-stone-600 font-light leading-relaxed line-clamp-2">
+                      {service.desc}
+                    </p>
 
-            {/* Point 4 */}
-            <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">⏰</span>
-              <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
-                Timely Support
-              </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
-                Instant WhatsApp consultation booking with direct response.
-              </p>
-            </div>
+                    {/* Description Points (Matching Reference Image) */}
+                    <div className="space-y-1.5 pt-2 border-t border-stone-100 text-[11px] text-stone-700">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-emerald-600 font-bold">✓</span>
+                        <span>Complete Janam Kundli & Dasha study</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-emerald-600 font-bold">✓</span>
+                        <span>Specific timeline predictions & answers</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-emerald-600 font-bold">✓</span>
+                        <span>Non-fear, practical Vedic remedies included</span>
+                      </div>
+                    </div>
+                  </div>
 
-            {/* Point 5 */}
-            <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3 col-span-1 sm:col-span-2 md:col-span-1">
-              <span className="text-4xl">🤝</span>
-              <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
-                Results You Can Trust
-              </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
-                Over 12,500+ satisfied clients across 30+ countries.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </section>
-  );
-}
-
-// ─── Service Card (Crisp White Card) ──────────────────────────────────────────
-function ServiceCard({
-  service,
-  onBook,
-  onCombo,
-  isSelected,
-}: {
-  service: ServiceType;
-  onBook: (s: ServiceType) => void;
-  onCombo: () => void;
-  isSelected: boolean;
-}) {
-  const { isCombo } = service as { isCombo?: boolean };
-
-  return (
-    <div className={`relative bg-white text-stone-900 rounded-[24px] overflow-hidden shadow-xl hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 border-2 ${isSelected ? 'border-[#54B435] ring-4 ring-green-400/30' : 'border-stone-100'} p-5 sm:p-6 flex flex-row gap-5 z-10`}>
-
-      {/* Badge / Ribbon */}
-      {service.badge && (
-        <div className="absolute top-0 left-0 z-10 bg-[#54B435] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider py-1 px-3.5 rounded-br-2xl rounded-tl-[22px] shadow-sm">
-          {service.badge}
-        </div>
-      )}
-
-      {/* Left Column */}
-      <div className="flex flex-col items-center shrink-0 w-24 sm:w-28 pt-5 sm:pt-4">
-        {/* Service Icon in a circle */}
-        <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-gradient-to-br ${service.bg} flex items-center justify-center text-4xl border-2 border-stone-100 shadow-md`}>
-          {service.icon}
-        </div>
-
-        {/* Online Badge */}
-        <div className="mt-3 bg-[#EDF7ED] text-[#2E7D32] text-[10px] sm:text-xs font-bold px-4 py-0.5 rounded-full border border-green-200/50">
-          Online
-        </div>
-
-        {/* Reviews */}
-        <div className="mt-2 text-[10px] text-stone-500 font-medium whitespace-nowrap">
-          Reviews : <span className="font-bold text-rose-700">{service.reviews.toLocaleString('en-IN')}</span>
-        </div>
-
-        {/* Stars */}
-        <div className="flex gap-0.5 mt-1.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <span key={i} className="text-sm text-amber-400 select-none">★</span>
-          ))}
-        </div>
-      </div>
-
-      {/* Right Column */}
-      <div className="flex-1 flex flex-col justify-between pt-6 sm:pt-4">
-        <div className="pr-2 sm:pr-4">
-          {/* Service Name */}
-          <h3 className="text-base sm:text-lg font-bold text-stone-900 leading-tight uppercase font-serif tracking-wide">
-            {service.title}
-          </h3>
-
-          {/* Details (Languages & Exp) */}
-          <div className="text-xs text-stone-600 mt-2 space-y-0.5 font-medium">
-            <p>{service.languages}</p>
-            <p>Exp : {service.experience}</p>
+                  {/* Action CTA Button: "Chat Now" with Sleek Dark Pill */}
+                  <div className="pt-4 mt-3 border-t border-stone-100">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openBooking(service);
+                      }}
+                      className="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs uppercase tracking-wider rounded-2xl transition-all shadow-md hover:shadow-lg active:scale-95 flex items-center justify-center gap-2"
+                    >
+                      <span>💬</span>
+                      <span>Chat Now</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Description */}
-          <p className="text-[11px] sm:text-xs text-stone-500 mt-2.5 leading-relaxed font-light line-clamp-3" title={service.desc}>
-            {service.desc}
-          </p>
-        </div>
+          {/* ── 3-STEP PROCESS INFOGRAPHIC (WARM LIGHT THEME) ─────────────── */}
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-stone-200/80 shadow-xl space-y-8">
+            <div className="text-center space-y-2">
+              <span className="text-xs uppercase tracking-widest text-purple-700 font-bold block">
+                ✦ Effortless & Safe
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
+                How Your Consultation Works
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-500 font-light max-w-lg mx-auto">
+                No complex apps or logins required. Direct sacred connection via WhatsApp in 3 easy steps.
+              </p>
+            </div>
 
-        {/* Pricing & CTA Button */}
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-stone-100 gap-2">
-          {!isCombo ? (
-            <div className="flex flex-col">
-              <span className="text-[10px] text-stone-400 font-medium leading-none">Starting from</span>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className="text-sm sm:text-base font-bold text-[#54B435]">
-                  ₹{service.chatPrice?.toLocaleString('en-IN') || '2,100'}
-                </span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+              <div className="space-y-3 p-4">
+                <div className="w-12 h-12 bg-amber-100 text-amber-800 font-black rounded-2xl flex items-center justify-center text-lg mx-auto border border-amber-200 shadow-sm">
+                  1
+                </div>
+                <h4 className="font-serif font-bold text-base text-stone-900">Choose Service & Plan</h4>
+                <p className="text-xs text-stone-600 font-light leading-relaxed">
+                  Select your consultation priority (Kundli, Career, or Marriage) and choose between Chat, Voice Call or 4K Video.
+                </p>
+              </div>
+
+              <div className="space-y-3 p-4">
+                <div className="w-12 h-12 bg-purple-100 text-purple-800 font-black rounded-2xl flex items-center justify-center text-lg mx-auto border border-purple-200 shadow-sm">
+                  2
+                </div>
+                <h4 className="font-serif font-bold text-base text-stone-900">Provide Birth Details</h4>
+                <p className="text-xs text-stone-600 font-light leading-relaxed">
+                  Fill in your Date, Time, and Place of birth in our confidential modal so your charts are cast prior to the session.
+                </p>
+              </div>
+
+              <div className="space-y-3 p-4">
+                <div className="w-12 h-12 bg-emerald-100 text-emerald-800 font-black rounded-2xl flex items-center justify-center text-lg mx-auto border border-emerald-200 shadow-sm">
+                  3
+                </div>
+                <h4 className="font-serif font-bold text-base text-stone-900">Connect & Receive Remedies</h4>
+                <p className="text-xs text-stone-600 font-light leading-relaxed">
+                  Connect 1-on-1 on WhatsApp at your scheduled slot. Receive life clarity and non-expensive practical remedies.
+                </p>
               </div>
             </div>
-          ) : (
-            <div className="flex flex-col">
-              <span className="text-[10px] text-purple-600 font-bold uppercase tracking-wider leading-none">Combo Offer</span>
-              <span className="text-xs font-bold text-stone-800 mt-1">Special Discount</span>
-            </div>
-          )}
+          </div>
 
-          <button
-            onClick={isCombo ? onCombo : () => onBook(service)}
-            className="bg-[#54B435] hover:bg-[#479e2c] text-white active:scale-[0.98] font-bold text-xs sm:text-sm py-2.5 px-5 sm:px-6 rounded-full transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap shrink-0"
-          >
-            {isCombo ? 'Enquire Now' : 'Book now'}
-          </button>
+          {/* ── ETHICAL GUARANTEES (WARM LIGHT THEME) ──────────────────────── */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-md space-y-2 text-center">
+              <span className="text-3xl block">🔒</span>
+              <h4 className="text-sm font-bold font-serif text-stone-900">100% Confidentiality</h4>
+              <p className="text-xs text-stone-500 font-light leading-relaxed">
+                Your birth details and personal circumstances remain strictly private.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-md space-y-2 text-center">
+              <span className="text-3xl block">🎯</span>
+              <h4 className="text-sm font-bold font-serif text-stone-900">Zero Fear-Mongering</h4>
+              <p className="text-xs text-stone-500 font-light leading-relaxed">
+                We reject superstition and scare tactics. Our focus is empowerment.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-md space-y-2 text-center">
+              <span className="text-3xl block">📜</span>
+              <h4 className="text-sm font-bold font-serif text-stone-900">Empirical Vedic Science</h4>
+              <p className="text-xs text-stone-500 font-light leading-relaxed">
+                Calculations verified through Parashari principles and molecular physics.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-md space-y-2 text-center">
+              <span className="text-3xl block">🤝</span>
+              <h4 className="text-sm font-bold font-serif text-stone-900">WhatsApp Follow-Up</h4>
+              <p className="text-xs text-stone-500 font-light leading-relaxed">
+                Direct post-session support for any question regarding remedies.
+              </p>
+            </div>
+          </div>
+
         </div>
       </div>
-    </div>
-  );
-}
-
-// ─── WhatsApp Icon ─────────────────────────────────────────────────────────────
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className}>
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </svg>
   );
 }

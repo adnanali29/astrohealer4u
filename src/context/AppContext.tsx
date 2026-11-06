@@ -21,7 +21,7 @@ interface AppContextType {
 
   // Cart
   cart: CartItem[];
-  addToCart: (id: string) => void;
+  addToCart: (idOrItem: string | { id: string; name: string; price: number; category?: string; image?: string; desc?: string; label?: string }, customQty?: number) => void;
   removeFromCart: (id: string) => void;
   adjustQty: (id: string, change: number) => void;
   cartTotal: number;
@@ -433,17 +433,62 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [showToast]);
 
-  const addToCart = useCallback((id: string) => {
-    const product = SHOP_PRODUCTS_DATA.find(p => p.id === id);
+  const addToCart = useCallback((idOrItem: string | { id: string; name: string; price: number; category?: string; image?: string; desc?: string; label?: string }, customQty = 1) => {
+    let product: any = null;
+    const id = typeof idOrItem === 'string' ? idOrItem : idOrItem.id;
+
+    if (typeof idOrItem === 'object') {
+      product = {
+        id: idOrItem.id,
+        name: idOrItem.name,
+        price: idOrItem.price,
+        category: idOrItem.category || 'Celestial Relic',
+        image: idOrItem.image || '✨',
+        desc: idOrItem.desc || '',
+        label: idOrItem.label || 'Sacred',
+      };
+    } else {
+      product = SHOP_PRODUCTS_DATA.find(p => p.id === id);
+      if (!product) {
+        const sub = shopSubProducts.find(p => p.id === id);
+        if (sub) {
+          product = {
+            id: sub.id,
+            name: sub.name,
+            price: sub.basePrice,
+            category: sub.categoryId,
+            image: sub.image,
+            desc: sub.desc,
+            label: sub.label,
+          };
+        } else {
+          const cat = shopCategories.find(c => c.id === id);
+          if (cat) {
+            product = {
+              id: cat.id,
+              name: cat.name,
+              price: 1499,
+              category: 'Sacred Collection',
+              image: cat.image,
+              desc: cat.desc,
+              label: cat.tagline,
+            };
+          }
+        }
+      }
+    }
+
     if (!product) return;
+
     setCart(prev => {
-      const existing = prev.find(i => i.id === id);
-      if (existing) return prev.map(i => i.id === id ? { ...i, qty: i.qty + 1 } : i);
-      return [...prev, { ...product, qty: 1 }];
+      const existing = prev.find(i => i.id === product.id);
+      if (existing) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + customQty } : i);
+      return [...prev, { ...product, qty: customQty }];
     });
     generateCelestialTone(523.25, 'triangle', 0.22, audioEnabled);
     showToast(`Added ${product.name} to your sacred bundle! ✨`);
-  }, [audioEnabled, showToast]);
+    setCartDrawerOpen(true);
+  }, [audioEnabled, showToast, shopSubProducts, shopCategories]);
 
   const removeFromCart = useCallback((id: string) => {
     setCart(prev => {

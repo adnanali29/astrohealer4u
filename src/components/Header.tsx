@@ -47,7 +47,7 @@ export default function Header() {
             }}
             className="bg-white hover:bg-amber-50 text-red-800 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full shadow-sm transition-all block whitespace-nowrap active:scale-95 cursor-pointer"
           >
-            Book Consultation
+            Chat with Astrologer
           </button>
         </div>
       </div>
@@ -81,6 +81,7 @@ export default function Header() {
               { id: 'home', label: 'Home' },
               { id: 'consultation', label: 'Consultations' },
               { id: 'shop', label: 'Celestial Shop' },
+              { id: 'blog', label: 'Spiritual Blog' },
               { id: 'about', label: 'About Us' },
               { id: 'contact', label: 'Get in Touch' },
             ].map(({ id, label }) => (
@@ -184,6 +185,7 @@ export default function Header() {
             { id: 'home', label: 'Home' },
             { id: 'consultation', label: 'Consultations' },
             { id: 'shop', label: 'Celestial Shop' },
+            { id: 'blog', label: 'Spiritual Blog' },
             { id: 'about', label: 'About Us' },
             { id: 'contact', label: 'Get in Touch' },
           ].map(({ id, label }) => (

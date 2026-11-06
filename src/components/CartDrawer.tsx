@@ -4,18 +4,34 @@ import { useApp } from '@/context/AppContext';
 import { SHOP_PRODUCTS_DATA } from '@/lib/data';
 
 export default function CartDrawer() {
-  const { cart, cartDrawerOpen, setCartDrawerOpen, removeFromCart, adjustQty, cartTotal, cartCount, switchTab, showToast, playTone } = useApp();
+  const { cart, cartDrawerOpen, setCartDrawerOpen, removeFromCart, adjustQty, cartTotal, cartCount, switchTab, showToast, playTone, contactPhone } = useApp();
 
-  const tax = cartTotal * 0.08;
-  const totalWithTax = cartTotal + tax;
+  const rawNum = contactPhone.replace(/\D/g, '');
+  const waNum = rawNum.length === 10 ? `91${rawNum}` : rawNum;
 
   const handleCheckout = () => {
     playTone(523.25, 'sine', 0.2);
     setTimeout(() => playTone(659.25, 'sine', 0.2), 120);
     setTimeout(() => playTone(783.99, 'sine', 0.2), 240);
     setTimeout(() => playTone(1046.50, 'triangle', 0.35), 360);
+
+    const itemList = cart
+      .map((item, idx) => `${idx + 1}. *${item.name}* (Qty: ${item.qty}) — ₹${(item.price * item.qty).toLocaleString('en-IN')}`)
+      .join('\n');
+
+    const msg =
+`🙏 *Sacred Bundle Checkout — Astro Apothecary*
+━━━━━━━━━━━━━━━━━━
+${itemList}
+━━━━━━━━━━━━━━━━━━
+💰 *Total Cart Value:* ₹${cartTotal.toLocaleString('en-IN')}
+🚚 *Delivery:* FREE Express Shipping Included
+━━━━━━━━━━━━━━━━━━
+Please confirm my order and share payment details. Thank you! 🙏`;
+
+    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
     setCartDrawerOpen(false);
-    showToast("Order Dispatched successfully across the layout stream! Check your inbox.");
+    showToast("Connecting to WhatsApp to confirm your sacred bundle! ✨");
   };
 
   return (
@@ -65,13 +81,17 @@ export default function CartDrawer() {
           ) : (
             cart.map(item => (
               <div key={item.id} className="flex items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-stone-100 shadow-sm">
-                <div className="w-14 h-14 rounded-xl bg-[#FAF9F5] flex items-center justify-center text-3xl shrink-0 border border-stone-100">
-                  {item.image}
+                <div className="w-14 h-14 rounded-xl bg-[#FAF9F5] flex items-center justify-center text-3xl shrink-0 border border-stone-100 overflow-hidden">
+                  {item.image.startsWith('http') || item.image.startsWith('/') ? (
+                    <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span>{item.image}</span>
+                  )}
                 </div>
                 <div className="flex-grow space-y-0.5">
                   <span className="text-xs font-serif font-bold text-stone-800 block line-clamp-1">{item.name}</span>
                   <span className="text-[10px] text-purple-600 block">{item.category}</span>
-                  <span className="text-[11px] font-mono font-bold text-stone-700 block">${item.price.toFixed(2)}</span>
+                  <span className="text-[11px] font-mono font-bold text-stone-700 block">₹{item.price.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex flex-col items-end justify-between gap-2.5">
                   <button onClick={() => removeFromCart(item.id)} className="text-stone-300 hover:text-rose-500 transition-colors">
@@ -99,23 +119,25 @@ export default function CartDrawer() {
           <div className="bg-white border-t border-stone-200/60 p-6 space-y-4">
             <div className="space-y-1.5 text-xs text-stone-600">
               <div className="flex justify-between">
-                <span>Subtotal Value:</span>
-                <span className="font-mono font-semibold">${cartTotal.toFixed(2)}</span>
+                <span>Total Items:</span>
+                <span className="font-mono font-semibold">{cartCount} items</span>
               </div>
               <div className="flex justify-between">
-                <span>Planetary Calibration (8%):</span>
-                <span className="font-mono font-semibold">${tax.toFixed(2)}</span>
+                <span>Insured Express Shipping:</span>
+                <span className="font-semibold text-emerald-600">FREE</span>
               </div>
-              <div className="flex justify-between text-sm font-bold text-stone-800 pt-1.5 border-t border-stone-100">
-                <span>Total Exchange:</span>
-                <span className="font-mono text-purple-800">${totalWithTax.toFixed(2)}</span>
+              <div className="flex justify-between text-base font-bold text-stone-900 pt-2 border-t border-stone-100">
+                <span>Total Amount:</span>
+                <span className="font-mono text-purple-700">₹{cartTotal.toLocaleString('en-IN')}</span>
               </div>
             </div>
+
             <button
               onClick={handleCheckout}
-              className="w-full py-4 bg-gradient-to-r from-purple-700 to-indigo-900 hover:from-purple-800 hover:to-indigo-950 text-white font-medium text-xs sm:text-sm tracking-widest uppercase rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5"
+              className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              ✓ Dispatch Celestial Order
+              <span>Instant WhatsApp Checkout</span>
+              <span>→</span>
             </button>
           </div>
         )}

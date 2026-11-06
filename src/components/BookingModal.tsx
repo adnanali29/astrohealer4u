@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 
 interface FormData {
@@ -10,35 +10,45 @@ interface FormData {
   dob: string;
   tob: string;
   pob: string;
-  apptDate: string;
-  apptTime: string;
+  concern: string;
 }
-
-const WA_NUMBER = '919041544404';
 
 export default function BookingModal() {
   const { booking, closeBooking, selectedMode, setSelectedMode, isFormVisible, contactPhone } = useApp();
-  const [form, setForm] = useState<FormData>({ fullName: '', email: '', phone: '', dob: '', tob: '', pob: '', apptDate: '', apptTime: '' });
+  const [form, setForm] = useState<FormData>({
+    fullName: '',
+    email: '',
+    phone: '',
+    dob: '',
+    tob: '',
+    pob: '',
+    concern: '',
+  });
 
   if (!booking) return null;
-
-  const isChartService = booking.id === 's1' || booking.title.toUpperCase().includes('COMPLETE ANALYSIS OF CHART');
 
   const rawNum = contactPhone.replace(/\D/g, '');
   const waNum = rawNum.length === 10 ? `91${rawNum}` : rawNum;
 
+  const isCompleteChart = booking.title.toUpperCase().includes('COMPLETE ANALYSIS');
+  const chatPrice = isCompleteChart ? 3100 : 2100;
+  const callPrice = isCompleteChart ? 5100 : 3100;
+  const videoPrice = isCompleteChart ? 7100 : 5100;
+
+  const activePrice = selectedMode === 'Chat'
+    ? chatPrice
+    : selectedMode === 'Call'
+      ? callPrice
+      : videoPrice;
+
+  const activeDuration = selectedMode === 'Chat'
+    ? (booking.chatDur || '30 min')
+    : selectedMode === 'Call'
+      ? (booking.callDur || '45 min')
+      : (booking.videoDur || '45 min');
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const price = selectedMode === 'Chat' 
-      ? booking.chatPrice 
-      : selectedMode === 'Call' 
-        ? booking.callPrice 
-        : booking.videoPrice;
-    const duration = selectedMode === 'Chat' 
-      ? booking.chatDur 
-      : selectedMode === 'Call' 
-        ? booking.callDur 
-        : booking.videoDur;
 
     const formatDate = (d: string) => {
       if (!d) return '—';
@@ -53,247 +63,346 @@ export default function BookingModal() {
     };
 
     const msg =
-`🙏 *Booking Request — Jyotish Consultation*
-
-━━━━━━━━━━━━━━━━━━
+`🙏 *Vedic Consultation Request — Astrohealer4U*
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 📋 *Service:* ${booking.title}
-${selectedMode === 'Chat' ? '💬' : selectedMode === 'Call' ? '📞' : '📹'} *Mode:* ${selectedMode} (${duration})
-💰 *Price:* ₹${price?.toLocaleString('en-IN')}
-━━━━━━━━━━━━━━━━━━
-
-👤 *Full Name:* ${form.fullName}
-📧 *Email:* ${form.email}
-📞 *Phone:* ${form.phone}
+${selectedMode === 'Chat' ? '💬' : selectedMode === 'Call' ? '📞' : '📹'} *Consultation Mode:* ${selectedMode} (${activeDuration})
+💰 *Session Fee:* ₹${activePrice.toLocaleString('en-IN')}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+👤 *Devotee Name:* ${form.fullName || 'Seeker'}
+📞 *Phone Number:* ${form.phone || 'Provided via WhatsApp'}
+📧 *Email Address:* ${form.email || '—'}
 🎂 *Date of Birth:* ${formatDate(form.dob)}
 ⏰ *Time of Birth:* ${formatTime(form.tob)}
-📍 *Place of Birth:* ${form.pob}
-📅 *Appointment Date:* ${formatDate(form.apptDate)}
-🕐 *Preferred Time:* ${formatTime(form.apptTime)}
-
-━━━━━━━━━━━━━━━━━━
-Please confirm my booking. Thank you! 🙏`;
+📍 *Place of Birth:* ${form.pob || 'Shared in Chat'}
+${form.concern ? `🔮 *Primary Question / Concern:* ${form.concern}\n` : ''}━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Please confirm my session slot. Thank you! 🙏`;
 
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
-  const f = (k: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const f = (k: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm(p => ({ ...p, [k]: e.target.value }));
 
   return (
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm transition-opacity duration-300 ${isFormVisible ? 'opacity-100' : 'opacity-0'}`}
+        className={`fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm transition-opacity duration-300 ${
+          isFormVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
         onClick={closeBooking}
       />
 
-      {/* Sheet */}
-      <div className={`fixed bottom-0 left-0 right-0 z-50 max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl shadow-2xl transition-transform duration-300 ease-out ${isFormVisible ? 'translate-y-0' : 'translate-y-full'}`}>
-
-        {/* Pull handle */}
-        <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-stone-200" />
-        </div>
-
-        {/* Modal Header */}
-        <div className="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-stone-100 flex items-start justify-between gap-4 z-10 font-sans">
-          <div className="flex items-center gap-3">
-            <div className={`w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br ${booking.bg} flex items-center justify-center text-2xl border border-stone-200 shrink-0`}>
-              {booking.icon}
+      {/* Modal Dialog Sheet */}
+      <div
+        className={`fixed bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 z-50 w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto bg-[#FAF9F5] rounded-t-3xl sm:rounded-3xl shadow-2xl transition-all duration-300 ease-out border border-stone-200 ${
+          isFormVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
+        }`}
+      >
+        {/* Header */}
+        <div className="sticky top-0 bg-[#FAF9F5]/95 backdrop-blur-md px-6 py-4 border-b border-stone-200/80 flex items-start justify-between gap-4 z-20">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                ✦ 1-on-1 Vedic Consultation
+              </span>
+              <span className="text-xs text-stone-400">•</span>
+              <span className="text-xs text-emerald-700 font-bold">100% Confidential</span>
             </div>
-            <div>
-              <p className="text-xs text-stone-500 font-medium">Booking Consultation</p>
-              <h3 className="text-base font-bold text-stone-900 leading-tight">{booking.title}</h3>
-              <p className="text-[11px] text-rose-500 font-semibold">Exp : {booking.experience}</p>
-            </div>
+            <h2 className="text-lg sm:text-xl font-serif font-bold text-stone-900 mt-1">
+              {booking.title}
+            </h2>
+            <p className="text-xs text-stone-500 font-light mt-0.5">
+              {booking.desc}
+            </p>
           </div>
-          <button onClick={closeBooking} className="w-8 h-8 flex items-center justify-center rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 text-lg transition-colors shrink-0 mt-1">
+
+          <button
+            onClick={closeBooking}
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-stone-200/70 hover:bg-stone-300 text-stone-600 text-sm transition-colors shrink-0"
+            title="Close"
+          >
             ✕
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="px-6 py-6 space-y-5 max-w-lg mx-auto">
+        <div className="p-6 space-y-6">
 
-          <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-xs text-amber-700 font-medium flex items-start gap-2">
-            <span className="text-base shrink-0">💡</span>
-            Fill in your details. We&apos;ll pre-fill your WhatsApp message — just tap <strong>Send</strong>!
-          </div>
+          {/* ── WHAT YOU GET COMPARISON TABLE / TIERS ───────────────────────── */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-700">
+                1. Select Consultation Plan & See What You Get:
+              </span>
+              <span className="text-[11px] text-purple-700 font-semibold">
+                Transparent Vedic Pricing
+              </span>
+            </div>
 
-          {/* Option Selection: Chat vs Call */}
-          <div className="space-y-2 font-sans">
-            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wide">
-              Select Consultation Mode <span className="text-rose-500 font-bold">*</span>
-            </label>
-            <div className={`grid gap-3 ${booking.videoPrice ? 'grid-cols-3' : 'grid-cols-2'} pt-2`}>
-              {/* Chat Option */}
-              {booking.chatPrice !== null && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedMode('Chat')}
-                  className={`relative flex flex-col items-center justify-center py-3.5 px-3 rounded-xl overflow-hidden border-2 transition-all ${
-                    selectedMode === 'Chat'
-                      ? 'border-[#54B435] bg-green-50/50 text-stone-850 ring-2 ring-green-100'
-                      : 'border-stone-200 bg-stone-50 text-stone-500 hover:border-stone-300'
-                  }`}
-                >
-                  <span className="text-lg">💬</span>
-                  <span className="text-xs font-bold mt-1 text-stone-800">Chat ({booking.chatDur || '30 min'})</span>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-sm font-bold text-[#54B435]">₹{booking.chatPrice?.toLocaleString('en-IN')}</span>
+            {/* 3 Tier Plan Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+              {/* TIER 1: CHAT */}
+              <button
+                type="button"
+                onClick={() => setSelectedMode('Chat')}
+                className={`p-4 rounded-2xl border text-left transition-all relative flex flex-col justify-between ${
+                  selectedMode === 'Chat'
+                    ? 'border-purple-600 bg-white ring-2 ring-purple-600/20 shadow-md'
+                    : 'border-stone-200 bg-stone-50/70 hover:bg-white'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-stone-800">💬 Chat</span>
+                    <span className="text-[10px] text-stone-500 font-mono">{booking.chatDur || '30 min'}</span>
                   </div>
-                </button>
-              )}
-
-              {/* Call Option */}
-              {booking.callPrice !== null && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedMode('Call')}
-                  className={`relative flex flex-col items-center justify-center py-3.5 px-3 rounded-xl overflow-hidden border-2 transition-all ${
-                    selectedMode === 'Call'
-                      ? 'border-[#54B435] bg-green-50/50 text-stone-850 ring-2 ring-green-100'
-                      : 'border-stone-200 bg-stone-50 text-stone-500 hover:border-stone-300'
-                  }`}
-                >
-                  <span className="text-lg">📞</span>
-                  <span className="text-xs font-bold mt-1 text-stone-800">Call ({booking.callDur || '45 min'})</span>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-sm font-bold text-[#54B435]">₹{booking.callPrice?.toLocaleString('en-IN')}</span>
+                  <div className="text-xl font-black text-stone-900 mt-2 font-sans">
+                    ₹{chatPrice.toLocaleString('en-IN')}
                   </div>
-                </button>
-              )}
+                  <span className="text-[10px] text-stone-400 line-through">
+                    ₹{Math.round(chatPrice * 1.5).toLocaleString('en-IN')}
+                  </span>
 
-              {/* Video Call Option */}
-              {booking.videoPrice !== undefined && booking.videoPrice !== null && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedMode('Video Call')}
-                  className={`relative flex flex-col items-center justify-center py-3.5 px-3 rounded-xl overflow-hidden border-2 transition-all ${
-                    selectedMode === 'Video Call'
-                      ? 'border-[#54B435] bg-green-50/50 text-stone-850 ring-2 ring-green-100'
-                      : 'border-stone-200 bg-stone-50 text-stone-500 hover:border-stone-300'
-                  }`}
-                >
-                  <span className="text-lg">📹</span>
-                  <span className="text-xs font-bold mt-1 text-stone-800">Video ({booking.videoDur || '45 min'})</span>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-sm font-bold text-[#54B435]">₹{booking.videoPrice?.toLocaleString('en-IN')}</span>
+                  <div className="mt-3 pt-3 border-t border-stone-100 text-[11px] text-stone-600 space-y-2 leading-snug">
+                    <div className="flex items-start gap-1.5 font-medium text-stone-800">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Focused Kundli Chart & Dasha Check</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Answers to 3-4 specific life questions</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Personalized remedies shared on WhatsApp</span>
+                    </div>
                   </div>
-                </button>
-              )}
+                </div>
+
+                <div className={`mt-4 py-1.5 text-center text-[10px] font-bold uppercase rounded-lg tracking-wider ${
+                  selectedMode === 'Chat' ? 'bg-purple-600 text-white' : 'bg-stone-200 text-stone-700'
+                }`}>
+                  {selectedMode === 'Chat' ? '● Selected' : 'Choose Chat'}
+                </div>
+              </button>
+
+              {/* TIER 2: VOICE CALL (RECOMMENDED) */}
+              <button
+                type="button"
+                onClick={() => setSelectedMode('Call')}
+                className={`p-4 rounded-2xl border text-left transition-all relative flex flex-col justify-between ${
+                  selectedMode === 'Call'
+                    ? 'border-amber-500 bg-white ring-2 ring-amber-500/20 shadow-lg'
+                    : 'border-stone-200 bg-stone-50/70 hover:bg-white'
+                }`}
+              >
+                <div className="absolute -top-2.5 right-3 bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow-sm">
+                  MOST POPULAR
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-stone-800">📞 Voice Call</span>
+                    <span className="text-[10px] text-stone-500 font-mono">{booking.callDur || '45 min'}</span>
+                  </div>
+                  <div className="text-xl font-black text-stone-900 mt-2 font-sans">
+                    ₹{callPrice.toLocaleString('en-IN')}
+                  </div>
+                  <span className="text-[10px] text-stone-400 line-through">
+                    ₹{Math.round(callPrice * 1.5).toLocaleString('en-IN')}
+                  </span>
+
+                  <div className="mt-3 pt-3 border-t border-stone-100 text-[11px] text-stone-600 space-y-2 leading-snug">
+                    <div className="flex items-start gap-1.5 font-medium text-stone-800">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Live 1-on-1 audio conversation (45m)</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Deep dive into career, marriage & finance</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Ask unlimited questions & direct remedy advice</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`mt-4 py-1.5 text-center text-[10px] font-bold uppercase rounded-lg tracking-wider ${
+                  selectedMode === 'Call' ? 'bg-amber-500 text-white' : 'bg-stone-200 text-stone-700'
+                }`}>
+                  {selectedMode === 'Call' ? '● Selected' : 'Choose Call'}
+                </div>
+              </button>
+
+              {/* TIER 3: VIDEO CALL */}
+              <button
+                type="button"
+                onClick={() => setSelectedMode('Video Call')}
+                className={`p-4 rounded-2xl border text-left transition-all relative flex flex-col justify-between ${
+                  selectedMode === 'Video Call'
+                    ? 'border-purple-600 bg-white ring-2 ring-purple-600/20 shadow-md'
+                    : 'border-stone-200 bg-stone-50/70 hover:bg-white'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-stone-800">📹 4K Video</span>
+                    <span className="text-[10px] text-stone-500 font-mono">{booking.videoDur || '45 min'}</span>
+                  </div>
+                  <div className="text-xl font-black text-stone-900 mt-2 font-sans">
+                    ₹{videoPrice.toLocaleString('en-IN')}
+                  </div>
+                  <span className="text-[10px] text-stone-400 line-through">
+                    ₹{Math.round(videoPrice * 1.5).toLocaleString('en-IN')}
+                  </span>
+
+                  <div className="mt-3 pt-3 border-t border-stone-100 text-[11px] text-stone-600 space-y-2 leading-snug">
+                    <div className="flex items-start gap-1.5 font-medium text-stone-800">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Face-to-face 4K video consultation</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>Live screen-share of your birth chart</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-emerald-600 font-bold">✓</span>
+                      <span>7-Day VIP Priority WhatsApp support</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`mt-4 py-1.5 text-center text-[10px] font-bold uppercase rounded-lg tracking-wider ${
+                  selectedMode === 'Video Call' ? 'bg-purple-600 text-white' : 'bg-stone-200 text-stone-700'
+                }`}>
+                  {selectedMode === 'Video Call' ? '● Selected' : 'Choose Video'}
+                </div>
+              </button>
+
             </div>
           </div>
 
-          {/* Full Name */}
-          <FormField label="Full Name" required>
-            <input
-              type="text"
-              placeholder="e.g. Rahul Sharma"
-              value={form.fullName}
-              onChange={f('fullName')}
-              className={INPUT}
-              required
-            />
-          </FormField>
+          {/* ── BIRTH DETAILS FORM ─────────────────────────────────────────── */}
+          <form onSubmit={handleSubmit} className="space-y-4 pt-2 border-t border-stone-200/80">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-700 block">
+              2. Enter Your Birth Details for Precise Kundli Analysis:
+            </span>
 
-          {/* Email + Phone */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <FormField label="Email Address" required>
-              <input
-                type="email"
-                placeholder="e.g. rahul@example.com"
-                value={form.email}
-                onChange={f('email')}
-                className={INPUT}
-                required
-              />
-            </FormField>
-            <FormField label="Phone Number" required>
-              <input
-                type="tel"
-                placeholder="e.g. +91 98765 43210"
-                value={form.phone}
-                onChange={f('phone')}
-                className={INPUT}
-                required
-              />
-            </FormField>
-          </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                  Full Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.fullName}
+                  onChange={f('fullName')}
+                  placeholder="e.g. Adnan Ali"
+                  className="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
 
-          {/* DOB + TOB */}
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Date of Birth" required>
-              <input type="date" value={form.dob} onChange={f('dob')} className={INPUT} required />
-            </FormField>
-            <FormField label="Time of Birth" required>
-              <input type="time" value={form.tob} onChange={f('tob')} className={INPUT} required />
-            </FormField>
-          </div>
+              <div>
+                <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                  Phone Number (WhatsApp) <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={form.phone}
+                  onChange={f('phone')}
+                  placeholder="e.g. 9876543210"
+                  className="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
 
-          {/* Place of Birth */}
-          <FormField label="Place of Birth" required>
-            <input
-              type="text"
-              placeholder="City, State, Country"
-              value={form.pob}
-              onChange={f('pob')}
-              className={INPUT}
-              required
-            />
-          </FormField>
+              <div>
+                <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                  Date of Birth <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={form.dob}
+                  onChange={f('dob')}
+                  className="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
 
-          {/* Appointment Date + Time */}
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Appointment Date" required>
-              <input
-                type="date"
-                value={form.apptDate}
-                onChange={f('apptDate')}
-                min={new Date().toISOString().split('T')[0]}
-                className={INPUT}
-                required
-              />
-            </FormField>
-            <FormField label="Preferred Time" required>
-              <input type="time" value={form.apptTime} onChange={f('apptTime')} className={INPUT} required />
-            </FormField>
-          </div>
+              <div>
+                <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                  Time of Birth <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="time"
+                  required
+                  value={form.tob}
+                  onChange={f('tob')}
+                  className="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            className="w-full py-4 bg-[#25D366] hover:bg-[#20bd5c] active:scale-[0.98] text-white font-bold text-sm rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2.5 mt-2"
-          >
-            <WhatsAppIcon className="w-5 h-5 fill-white" />
-            Book Appointment via WhatsApp
-          </button>
-          <p className="text-center text-[11px] text-stone-400 font-light -mt-2">
-            Your WhatsApp will open with all details pre-filled · Just tap Send 🙏
-          </p>
-        </form>
+              <div className="sm:col-span-2">
+                <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                  Place of Birth (City, State / Country) <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.pob}
+                  onChange={f('pob')}
+                  placeholder="e.g. New Delhi, India"
+                  className="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                  Primary Question / Life Concern (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={form.concern}
+                  onChange={f('concern')}
+                  placeholder="e.g. Job switch timing, marriage delay, business growth..."
+                  className="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
+            </div>
+
+            {/* Total and Submit Button */}
+            <div className="pt-4 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <span className="text-[11px] text-stone-500 block">Total Investment for Session:</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-black text-stone-900 font-sans">
+                    ₹{activePrice.toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-xs text-stone-400 line-through">
+                    ₹{Math.round(activePrice * 1.5).toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                    Includes All Remedies
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full sm:w-auto py-3.5 px-8 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+              >
+                <span>Book Now on WhatsApp</span>
+                <span>→</span>
+              </button>
+            </div>
+          </form>
+
+        </div>
       </div>
     </>
-  );
-}
-
-function FormField({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5 font-sans">
-      <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wide">
-        {label} {required && <span className="text-rose-500 font-bold">*</span>}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-const INPUT = 'w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50/60 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-300 transition-all placeholder:text-stone-300';
-
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className}>
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </svg>
   );
 }

@@ -301,6 +301,7 @@ export interface SubCrystalProduct {
   categoryId: string;
   name: string;
   basePrice: number;
+  originalPrice?: number;
   pricingType: 'per-gram' | 'size-based' | 'fixed' | 'per-kg';
   sizes?: { label: string; price: number }[];
   image: string;
@@ -2168,7 +2169,7 @@ export const FAQ_ITEMS_DEFAULT: FaqItem[] = [
   },
   {
     question: 'What happens after I schedule a 1-on-1 reading?',
-    answer: 'Once booking is secured, our automatic system prepares your high-resolution vector PDF transit charts. You will receive an initial email checklist with preparatory question fields, followed by a secure custom Zoom invitation for our live hour.',
+    answer: 'Once booking is secured, our astrologers study your birth chart and planetary yogas. You will receive a direct WhatsApp message to confirm your live session time and connect directly 1-on-1 for personalized guidance and remedies.',
   },
   {
     question: 'Can I order items to be gifted to another\'s coordinates?',
