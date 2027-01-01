@@ -1,7 +1,10 @@
 'use client';
 
+import Icon, { Emoji, Stars } from '@/components/Icon';
 import { useApp } from '@/context/AppContext';
-import { SERVICES, ConsultationService } from '@/lib/data';
+import { ConsultationService } from '@/lib/data';
+import OfferSection, { Price } from '@/components/Offer';
+import { serviceTitle, sessionOptions, useOfferActive } from '@/lib/offer';
 import FadedAstrologyBg from '@/components/FadedAstrologyBg';
 
 type ServiceType = ConsultationService;
@@ -24,13 +27,13 @@ export default function ConsultationTab() {
 
       {/* ── Seamless Header Content (No boxed hero block, single unified theme) ─── */}
       <div className="pt-12 pb-6 px-4 text-center relative z-10 font-sans max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 bg-purple-500/20 border border-purple-400/30 text-purple-300 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-1 shadow-md">
-          ✦ Astro Healing Consultations
+        <div className="inline-flex items-center gap-2 bg-purple-500/20 border border-purple-400/30 text-purple-200 px-4 py-2 rounded-full text-sm font-medium mb-1">
+          Astro healing consultations
         </div>
         <h1 className="text-3xl sm:text-5xl font-serif font-extrabold leading-tight text-white tracking-wide">
           Direct Guidance from Masters
         </h1>
-        <p className="text-purple-200/90 text-xs sm:text-sm font-light leading-relaxed max-w-lg mx-auto">
+        <p className="text-purple-200/90 text-xs sm:text-sm font-normal leading-relaxed max-w-lg mx-auto">
           Discover what the stars have in store — personalized guidance via Chat, Call or Video.
         </p>
         <div className="pt-2">
@@ -38,7 +41,7 @@ export default function ConsultationTab() {
             href={`https://wa.me/${waNum}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs sm:text-sm font-bold px-7 py-3 rounded-full shadow-xl transition-all hover:scale-105 active:scale-95"
+            className="btn btn-whatsapp"
           >
             <WhatsAppIcon className="w-4 h-4 fill-white" />
             Book on WhatsApp ({contactPhone})
@@ -46,8 +49,10 @@ export default function ConsultationTab() {
         </div>
       </div>
 
+      <OfferSection />
+
       {/* ── Cards Grid (Crisp White Cards on Dark Cosmic BG) ───────────────── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-7 relative z-10">
+      <div id="topics" className="scroll-mt-32 max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-7 relative z-10">
         {services.map(service => (
           <ServiceCard
             key={service.id}
@@ -63,8 +68,8 @@ export default function ConsultationTab() {
       <div className="py-20 px-6 text-white relative z-10">
         <div className="max-w-5xl mx-auto text-center space-y-12">
           <div className="space-y-3">
-            <span className="text-xs uppercase tracking-widest text-amber-300 font-bold block">✦ Divine Alignment & Trust</span>
-            <h2 className="text-3xl md:text-4xl font-bold font-serif uppercase tracking-wider text-white">
+            <span className="eyebrow text-amber-300">Trust</span>
+            <h2 className="text-3xl md:text-4xl font-bold font-serif text-white">
               Why Choose Us?
             </h2>
             <div className="w-20 h-1 bg-gradient-to-r from-amber-400 via-purple-500 to-rose-400 mx-auto rounded-full" />
@@ -73,55 +78,55 @@ export default function ConsultationTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 text-center">
             {/* Point 1 */}
             <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">🔒</span>
+              <span className="icon-box w-16 h-16"><Icon name="lock" className="w-9 h-9" /></span>
               <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
                 100% Confidential & Private
               </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
+              <p className="text-xs text-stone-500 font-normal leading-relaxed">
                 Your birth details and personal discussions remain strictly private.
               </p>
             </div>
 
             {/* Point 2 */}
             <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">🎯</span>
+              <span className="icon-box w-16 h-16"><Icon name="target" className="w-9 h-9" /></span>
               <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
                 Accurate & Trusted Guidance
               </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
-                Empirical Vedic analysis backed by molecular chemistry principles.
+              <p className="text-xs text-stone-500 font-normal leading-relaxed">
+                Careful Vedic analysis, explained in simple words.
               </p>
             </div>
 
             {/* Point 3 */}
             <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">✨</span>
+              <span className="icon-box w-16 h-16"><Icon name="sparkle" className="w-9 h-9" /></span>
               <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
                 Personalized Remedies
               </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
+              <p className="text-xs text-stone-500 font-normal leading-relaxed">
                 Custom crystal grids & practical remedies tailored to your planetary chart.
               </p>
             </div>
 
             {/* Point 4 */}
             <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3">
-              <span className="text-4xl">⏰</span>
+              <span className="icon-box w-16 h-16"><Icon name="clock" className="w-9 h-9" /></span>
               <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
                 Timely Support
               </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
+              <p className="text-xs text-stone-500 font-normal leading-relaxed">
                 Instant WhatsApp consultation booking with direct response.
               </p>
             </div>
 
             {/* Point 5 */}
             <div className="bg-white text-stone-900 p-6 rounded-2xl border border-stone-200 shadow-xl hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 flex flex-col items-center justify-center space-y-3 col-span-1 sm:col-span-2 md:col-span-1">
-              <span className="text-4xl">🤝</span>
+              <span className="icon-box w-16 h-16"><Icon name="shield" className="w-9 h-9" /></span>
               <h4 className="text-sm font-bold text-stone-900 font-serif leading-snug">
                 Results You Can Trust
               </h4>
-              <p className="text-[11px] text-stone-500 font-light leading-relaxed">
+              <p className="text-xs text-stone-500 font-normal leading-relaxed">
                 Over 12,500+ satisfied clients across 30+ countries.
               </p>
             </div>
@@ -146,13 +151,14 @@ function ServiceCard({
   isSelected: boolean;
 }) {
   const { isCombo } = service as { isCombo?: boolean };
+  const cheapest = sessionOptions(service, useOfferActive()).reduce((a, b) => (b.price < a.price ? b : a), { price: Infinity, was: null as number | null });
 
   return (
-    <div className={`relative bg-white text-stone-900 rounded-[24px] overflow-hidden shadow-xl hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 border-2 ${isSelected ? 'border-[#54B435] ring-4 ring-green-400/30' : 'border-stone-100'} p-5 sm:p-6 flex flex-row gap-5 z-10`}>
+    <div className={`relative bg-white text-stone-900 rounded-[24px] overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 border-2 ${isSelected ? 'border-purple-500 ring-4 ring-purple-400/30' : 'border-stone-100'} p-5 sm:p-6 flex flex-row gap-5 z-10`}>
 
       {/* Badge / Ribbon */}
       {service.badge && (
-        <div className="absolute top-0 left-0 z-10 bg-[#54B435] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider py-1 px-3.5 rounded-br-2xl rounded-tl-[22px] shadow-sm">
+        <div className="tag absolute top-3 left-3 z-10 bg-purple-700 text-white">
           {service.badge}
         </div>
       )}
@@ -160,44 +166,42 @@ function ServiceCard({
       {/* Left Column */}
       <div className="flex flex-col items-center shrink-0 w-24 sm:w-28 pt-5 sm:pt-4">
         {/* Service Icon in a circle */}
-        <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-gradient-to-br ${service.bg} flex items-center justify-center text-4xl border-2 border-stone-100 shadow-md`}>
-          {service.icon}
+        <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-gradient-to-br ${service.bg} flex items-center justify-center text-4xl text-purple-800`}>
+          <Emoji className="w-11 h-11 sm:w-14 sm:h-14">{service.icon}</Emoji>
         </div>
 
         {/* Online Badge */}
-        <div className="mt-3 bg-[#EDF7ED] text-[#2E7D32] text-[10px] sm:text-xs font-bold px-4 py-0.5 rounded-full border border-green-200/50">
-          Online
+        <div className="mt-3 flex items-center gap-1.5 text-[#2E7D32] text-xs font-medium">
+          <span className="w-2 h-2 rounded-full bg-[#2E9E3A]" /> Online
         </div>
 
+        {service.reviews > 0 && <>
         {/* Reviews */}
-        <div className="mt-2 text-[10px] text-stone-500 font-medium whitespace-nowrap">
-          Reviews : <span className="font-bold text-rose-700">{service.reviews.toLocaleString('en-IN')}</span>
+        <div className="mt-1.5 text-xs text-stone-600 font-medium whitespace-nowrap">
+          {service.reviews.toLocaleString('en-IN')} reviews
         </div>
 
         {/* Stars */}
-        <div className="flex gap-0.5 mt-1.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <span key={i} className="text-sm text-amber-400 select-none">★</span>
-          ))}
-        </div>
+        <div className="mt-2"><Stars rating={service.rating} /></div>
+        </>}
       </div>
 
       {/* Right Column */}
       <div className="flex-1 flex flex-col justify-between pt-6 sm:pt-4">
         <div className="pr-2 sm:pr-4">
           {/* Service Name */}
-          <h3 className="text-base sm:text-lg font-bold text-stone-900 leading-tight uppercase font-serif tracking-wide">
-            {service.title}
+          <h3 className="text-base sm:text-lg font-bold text-stone-900 leading-snug font-serif">
+            {serviceTitle(service.title)}
           </h3>
 
           {/* Details (Languages & Exp) */}
-          <div className="text-xs text-stone-600 mt-2 space-y-0.5 font-medium">
+          <div className="text-sm text-stone-600 mt-1.5">
             <p>{service.languages}</p>
-            <p>Exp : {service.experience}</p>
+            <p>{service.experience.toLowerCase()} experience</p>
           </div>
 
           {/* Description */}
-          <p className="text-[11px] sm:text-xs text-stone-500 mt-2.5 leading-relaxed font-light line-clamp-3" title={service.desc}>
+          <p className="text-sm text-stone-600 mt-2.5 leading-relaxed font-normal line-clamp-3" title={service.desc}>
             {service.desc}
           </p>
         </div>
@@ -206,25 +210,23 @@ function ServiceCard({
         <div className="flex items-center justify-between mt-4 pt-3 border-t border-stone-100 gap-2">
           {!isCombo ? (
             <div className="flex flex-col">
-              <span className="text-[10px] text-stone-400 font-medium leading-none">Starting from</span>
+              <span className="text-xs text-stone-600 leading-none">From</span>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className="text-sm sm:text-base font-bold text-[#54B435]">
-                  ₹{service.chatPrice?.toLocaleString('en-IN') || '2,100'}
-                </span>
+                <Price price={cheapest.price} was={cheapest.was} className="text-lg text-[#2E7D32]" />
               </div>
             </div>
           ) : (
             <div className="flex flex-col">
-              <span className="text-[10px] text-purple-600 font-bold uppercase tracking-wider leading-none">Combo Offer</span>
-              <span className="text-xs font-bold text-stone-800 mt-1">Special Discount</span>
+              <span className="text-xs text-purple-700 font-semibold leading-none">Combo offer</span>
+              <span className="text-xs font-bold text-stone-800 mt-1">Special discount</span>
             </div>
           )}
 
           <button
             onClick={isCombo ? onCombo : () => onBook(service)}
-            className="bg-[#54B435] hover:bg-[#479e2c] text-white active:scale-[0.98] font-bold text-xs sm:text-sm py-2.5 px-5 sm:px-6 rounded-full transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap shrink-0"
+            className="btn btn-purple btn-sm whitespace-nowrap shrink-0"
           >
-            {isCombo ? 'Enquire Now' : 'Book now'}
+            {isCombo ? 'Enquire now' : 'Book now'}
           </button>
         </div>
       </div>

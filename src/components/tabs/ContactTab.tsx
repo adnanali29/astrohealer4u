@@ -1,23 +1,38 @@
 'use client';
 
 import { useState } from 'react';
+import Icon, { type IconName } from '@/components/Icon';
 import { useApp } from '@/context/AppContext';
 import FadedAstrologyBg from '@/components/FadedAstrologyBg';
 
 export default function ContactTab() {
-  const { playTone, showToast, officeAddress, contactEmail, contactPhone } = useApp();
+  const { playTone, officeAddress, contactEmail, contactPhone } = useApp();
   const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const onChange = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm(prev => ({ ...prev, [key]: e.target.value }));
+
+  const rawNum = contactPhone.replace(/\D/g, '');
+  const waNum = rawNum.length === 10 ? `91${rawNum}` : rawNum;
+  const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(
+`🙏 *Message from the website*
+
+👤 *Name:* ${form.name}
+📧 *Email:* ${form.email}
+
+${form.message}`)}`;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     playTone(523.25, 'triangle', 0.2);
+    window.open(waUrl, '_blank');
     setSubmitted(true);
-    showToast("Courier dispatch successfully initiated! 🕊️");
   };
 
   const reset = () => {
     playTone(293.66, 'sine', 0.12);
     setSubmitted(false);
+    setForm({ name: '', email: '', message: '' });
   };
 
   return (
@@ -28,10 +43,10 @@ export default function ContactTab() {
         
         {/* Section Heading */}
         <div className="text-center space-y-3 mb-12">
-          <span className="text-xs uppercase tracking-widest text-amber-300 font-bold block">✦ Direct Celestial Dispatch</span>
+          <span className="eyebrow text-amber-300">Contact</span>
           <h1 className="text-3xl sm:text-4xl font-serif font-bold text-white leading-tight">Get In Touch</h1>
-          <p className="text-purple-200/80 font-light text-xs sm:text-sm max-w-lg mx-auto">
-            Connect directly with Garima Verma for customized astro consultation inquiries, crystal placement guidance, or partnership questions.
+          <p className="text-purple-200/80 font-normal text-xs sm:text-sm max-w-lg mx-auto">
+            Ask Garima Verma about a consultation, a crystal or an order.
           </p>
         </div>
 
@@ -45,33 +60,33 @@ export default function ContactTab() {
             <div className="absolute top-0 right-0 w-48 h-48 bg-purple-600/20 rounded-full blur-2xl pointer-events-none" />
 
             <div className="space-y-4 relative z-10">
-              <span className="text-[10px] uppercase tracking-widest text-amber-300 font-extrabold block">Aura Messenger</span>
-              <h2 className="text-2xl sm:text-3xl font-serif text-white font-bold leading-tight">Stellar Dispatch</h2>
-              <p className="text-purple-200/80 text-xs font-light leading-relaxed">
-                Send a message regarding birth mappings, customized daily calendars, or crystal apothecaries.
+              <span className="eyebrow text-amber-300">Send a message</span>
+              <h2 className="text-2xl sm:text-3xl font-serif text-white font-bold leading-tight">Write to us</h2>
+              <p className="text-purple-200/80 text-xs font-normal leading-relaxed">
+                Fill in the form and send it on WhatsApp, or call or email us.
               </p>
             </div>
 
-            <div className="space-y-5 text-xs relative z-10">
+            <div className="space-y-5 text-sm relative z-10">
               {[
-                { icon: '📍', label: 'Office Location', value: officeAddress },
-                { icon: '📧', label: 'Contact Email', value: contactEmail },
-                { icon: '📞', label: 'Phone Number', value: contactPhone },
+                { icon: 'pin', label: 'Office Location', value: officeAddress },
+                { icon: 'mail', label: 'Contact Email', value: contactEmail },
+                { icon: 'phone', label: 'Phone Number', value: contactPhone },
               ].map(({ icon, label, value }) => (
                 <div key={label} className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-purple-900/60 border border-purple-400/30 flex items-center justify-center text-purple-200 text-base shadow-sm shrink-0">
-                    {icon}
+                  <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-200 text-base shadow-sm shrink-0">
+                    <Icon name={icon as IconName} className="w-6 h-6" />
                   </div>
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider block text-amber-300 font-bold">{label}</span>
+                    <span className="text-sm block text-amber-300 font-medium">{label}</span>
                     <span className="font-semibold text-white">{value}</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="text-[10px] text-purple-200/60 leading-relaxed font-light border-t border-purple-800/40 pt-4 relative z-10">
-              ⚡ We respond to all authentic queries within 1 solar cycle.
+            <div className="text-sm text-purple-200/80 leading-relaxed font-normal border-t border-purple-800/40 pt-4 relative z-10">
+              We usually reply within a day.
             </div>
           </div>
 
@@ -79,49 +94,56 @@ export default function ContactTab() {
           <div className="lg:col-span-7 p-8 sm:p-12 justify-center flex flex-col bg-white text-stone-900">
             {submitted ? (
               <div className="text-center py-8 space-y-4 max-w-sm mx-auto">
-                <div className="w-16 h-16 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto text-3xl font-serif">✦</div>
-                <h3 className="text-xl font-serif text-stone-900 font-bold">Dispatch Transmitted</h3>
-                <p className="text-xs text-stone-600 font-light leading-relaxed">
-                  Your message has been launched successfully. Our AstroHealer4u team will review it shortly.
+                <div className="w-16 h-16 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto font-serif"><Icon name="check" className="w-8 h-8" /></div>
+                <h3 className="text-xl font-serif text-stone-900 font-bold">One last step</h3>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  WhatsApp has opened with your message ready. Tap Send there and it will reach us.
                 </p>
-                <button onClick={reset} className="text-xs font-bold text-purple-700 hover:underline">
-                  Send another dispatch →
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp w-full">Open WhatsApp again</a>
+                <button onClick={reset} className="text-sm font-semibold text-purple-700 hover:underline">
+                  Write a new message
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">Your Full Name</label>
+                  <label className="label">Your Full Name</label>
                   <input
                     type="text"
+                    value={form.name}
+                    onChange={onChange('name')}
                     placeholder="Enter your name"
-                    className="w-full px-4 py-3.5 rounded-xl border border-stone-200 bg-[#FAF9F5] text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all placeholder:text-stone-400"
+                    className="field"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">Email Destination</label>
+                  <label className="label">Your Email</label>
                   <input
                     type="email"
+                    value={form.email}
+                    onChange={onChange('email')}
                     placeholder="yourname@domain.com"
-                    className="w-full px-4 py-3.5 rounded-xl border border-stone-200 bg-[#FAF9F5] text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all placeholder:text-stone-400"
+                    className="field"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">Inquiry Details</label>
+                  <label className="label">Your Message</label>
                   <textarea
                     rows={4}
-                    placeholder="Write your consultation or crystal inquiry details..."
-                    className="w-full px-4 py-3.5 rounded-xl border border-stone-200 bg-[#FAF9F5] text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all placeholder:text-stone-400"
+                    value={form.message}
+                    onChange={onChange('message')}
+                    placeholder="What would you like to ask?"
+                    className="field"
                     required
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-4 bg-gradient-to-r from-purple-700 via-rose-600 to-amber-500 hover:opacity-90 text-white font-bold text-xs tracking-widest uppercase rounded-xl transition-all shadow-lg hover:shadow-xl active:scale-[0.98]"
+                  className="btn btn-whatsapp w-full"
                 >
-                  Transmit Message ✦
+                  Send on WhatsApp
                 </button>
               </form>
             )}

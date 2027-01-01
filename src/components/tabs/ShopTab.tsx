@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Icon from '@/components/Icon';
 import { useApp } from '@/context/AppContext';
 import { SubCrystalProduct, ShopCategory } from '@/lib/data';
 import FadedAstrologyBg from '@/components/FadedAstrologyBg';
@@ -186,10 +187,10 @@ Please confirm my order. Thank you! 🙏`;
         {viewState === 0 && (
           <div className="space-y-12">
             <div className="text-center space-y-4 max-w-2xl mx-auto">
-              <span className="text-xs uppercase tracking-widest text-amber-300 font-bold block">✦ Blessed Relics & Minerals</span>
-              <h1 className="text-3xl sm:text-4xl font-serif text-white font-bold leading-tight">The Celestial Apothecary</h1>
-              <p className="text-purple-200/80 font-light text-sm leading-relaxed">
-                Explore our catalog of {shopCategories.length} sacred mineral collections. Cleansed with Himalayan salts and charged during auspicious astrological transits to harmonize your space.
+              <span className="eyebrow text-amber-300">Crystals & bracelets</span>
+              <h1 className="text-3xl sm:text-4xl font-serif text-white font-bold leading-tight">Crystal Shop</h1>
+              <p className="text-purple-200/80 font-normal text-sm leading-relaxed">
+                {shopCategories.length} crystal collections, chosen by Garima Verma.
               </p>
             </div>
 
@@ -213,10 +214,10 @@ Please confirm my order. Thank you! 🙏`;
                     {/* Card Text */}
                     <div className="p-5 space-y-2">
                       <div className="space-y-0.5">
-                        <span className="text-[9px] uppercase font-bold tracking-widest text-purple-600 block">{category.tagline}</span>
+                        <span className="text-xs font-medium text-purple-600 block">{category.tagline}</span>
                         <h2 className="text-base font-serif font-bold text-stone-900">{category.name}</h2>
                       </div>
-                      <p className="text-stone-500 font-light text-[11px] leading-relaxed line-clamp-2">
+                      <p className="text-stone-600 text-sm leading-relaxed line-clamp-2">
                         {category.desc}
                       </p>
                     </div>
@@ -225,9 +226,9 @@ Please confirm my order. Thank you! 🙏`;
                   <div className="p-5 pt-0 flex gap-2">
                     <button
                       onClick={() => handleCategoryClick(category)}
-                      className={`${isSingle(category) ? 'flex-grow' : 'w-full'} py-2.5 bg-stone-900 hover:bg-purple-800 text-white text-[10px] font-semibold tracking-widest uppercase rounded-xl transition-all shadow-sm flex items-center justify-center gap-1`}
+                      className={`btn btn-dark px-4 min-h-11 ${isSingle(category) ? 'flex-grow' : 'w-full'}`}
                     >
-                      {isSingle(category) ? 'Buy Now' : 'Explore more →'}
+                      {isSingle(category) ? 'Buy now' : 'See collection'}
                     </button>
                     {isSingle(category) && (() => {
                       const matchedProd = shopSubProducts.find(p => p.categoryId === category.id);
@@ -235,10 +236,10 @@ Please confirm my order. Thank you! 🙏`;
                       return (
                         <button
                           onClick={() => toggleWishlist(targetId)}
-                          className={`p-2.5 rounded-xl border transition-all duration-200 flex items-center justify-center shrink-0 ${
+                          className={`w-11 h-11 rounded-full border transition-all duration-200 flex items-center justify-center shrink-0 ${
                             wishlist.includes(targetId)
                               ? 'border-rose-200 bg-rose-50 text-rose-500 hover:bg-rose-100/50'
-                              : 'border-stone-200 bg-white text-stone-400 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50/30'
+                              : 'border-stone-200 bg-white text-stone-500 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50/30'
                           }`}
                           title={wishlist.includes(targetId) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                         >
@@ -263,12 +264,12 @@ Please confirm my order. Thank you! 🙏`;
           <div className="space-y-10">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 border-b border-purple-900/40 pb-5">
               <div className="text-center sm:text-left">
-                <span className="text-[10px] uppercase tracking-widest text-amber-300 font-bold block">✦ {selectedCategory.tagline}</span>
+                <span className="eyebrow text-amber-300">{selectedCategory.tagline}</span>
                 <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white">{selectedCategory.name}</h1>
               </div>
               <button
                 onClick={handleBackToCategory}
-                className="px-4 py-2 border border-purple-500/40 bg-purple-950/60 hover:bg-purple-900 text-amber-200 text-xs font-bold rounded-xl transition-all shadow-md"
+                className="btn btn-glass btn-sm"
               >
                 ← Back to Catalog
               </button>
@@ -276,8 +277,8 @@ Please confirm my order. Thank you! 🙏`;
 
             {/* Subcategories list */}
             {filteredProducts.length === 0 ? (
-              <div className="text-center py-12 text-purple-200/60 font-light text-sm">
-                No specimens currently synced under this category node.
+              <div className="text-center py-12 text-purple-200/60 font-normal text-sm">
+                Nothing in this category yet.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -290,10 +291,10 @@ Please confirm my order. Thank you! 🙏`;
                     >
                       <div>
                         <div className="flex justify-between items-center mb-3">
-                          <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full border border-purple-100/40">
+                          <span className="text-xs font-medium px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full border border-purple-100/40">
                             {product.label}
                           </span>
-                          <span className="text-[10px] text-stone-400">{selectedCategory.tagline}</span>
+                          <span className="text-[11px] text-stone-500">{selectedCategory.tagline}</span>
                         </div>
 
                         {/* Image */}
@@ -317,30 +318,30 @@ Please confirm my order. Thank you! 🙏`;
                           >
                             {product.name}
                           </h3>
-                          <p className="text-xs text-stone-500 font-light leading-relaxed line-clamp-2">
+                          <p className="text-xs text-stone-500 font-normal leading-relaxed line-clamp-2">
                             {product.desc}
                           </p>
                           <div className="pt-1.5">
-                            <span className="font-mono text-sm font-bold text-stone-900">{getProductPriceString(product)}</span>
+                            <span className="tabular-nums text-sm font-bold text-stone-900">{getProductPriceString(product)}</span>
                           </div>
                         </div>
                       </div>
 
                       {/* Quantity [- 1 +] and Buy Button next to it */}
                       <div className="pt-4 mt-4 border-t border-stone-100 flex items-center gap-3">
-                        <div className="flex items-center bg-stone-50 border border-stone-200/60 rounded-xl px-2.5 py-1.5 shrink-0">
+                        <div className="flex items-center bg-stone-50 border border-stone-200/60 rounded-full px-1 shrink-0">
                           <button
                             onClick={() => setCardQty(product.id, cardQty - 1)}
-                            className="w-5 h-5 text-stone-500 hover:text-purple-700 active:scale-90 font-bold text-sm flex items-center justify-center"
+                            className="w-8 h-8 text-stone-700 hover:text-purple-700 active:scale-90 font-bold text-sm flex items-center justify-center"
                           >
                             -
                           </button>
-                          <span className="w-6 text-center text-xs font-bold text-stone-800 font-mono">
+                          <span className="w-6 text-center text-xs font-bold text-stone-800 tabular-nums">
                             {cardQty}
                           </span>
                           <button
                             onClick={() => setCardQty(product.id, cardQty + 1)}
-                            className="w-5 h-5 text-stone-500 hover:text-purple-700 active:scale-90 font-bold text-sm flex items-center justify-center"
+                            className="w-8 h-8 text-stone-700 hover:text-purple-700 active:scale-90 font-bold text-sm flex items-center justify-center"
                           >
                             +
                           </button>
@@ -348,17 +349,17 @@ Please confirm my order. Thank you! 🙏`;
 
                         <button
                           onClick={() => handleOpenProduct(product)}
-                          className="flex-grow py-2.5 bg-stone-900 hover:bg-purple-800 active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider rounded-xl transition-all shadow-sm hover:shadow-md text-center"
+                          className="btn btn-dark px-4 min-h-11 flex-grow"
                         >
                           Buy Now
                         </button>
 
                         <button
                           onClick={() => toggleWishlist(product.id)}
-                          className={`p-2.5 rounded-xl border transition-all duration-200 flex items-center justify-center shrink-0 ${
+                          className={`w-11 h-11 rounded-full border transition-all duration-200 flex items-center justify-center shrink-0 ${
                             wishlist.includes(product.id)
                               ? 'border-rose-200 bg-rose-50 text-rose-500 hover:bg-rose-100/50'
-                              : 'border-stone-200 bg-white text-stone-400 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50/30'
+                              : 'border-stone-200 bg-white text-stone-500 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50/30'
                           }`}
                           title={wishlist.includes(product.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                         >
@@ -393,7 +394,7 @@ Please confirm my order. Thank you! 🙏`;
               </div>
               <button
                 onClick={handleBackToGrid}
-                className="px-4 py-2 border border-purple-500/40 bg-purple-950/60 hover:bg-purple-900 text-amber-200 text-xs font-bold rounded-xl transition-all shadow-md"
+                className="btn btn-glass btn-sm"
               >
                 {!!(shopCategories.find(c => c.id === selectedProduct?.categoryId)?.isSingleProduct || selectedProduct.categoryId.endsWith('-bracelet')) ? '← Back to Catalog' : '← Back to Grid'}
               </button>
@@ -411,20 +412,20 @@ Please confirm my order. Thank you! 🙏`;
                     <span className="z-10 select-none text-8xl animate-pulse">{selectedProduct.detailImage || selectedProduct.image}</span>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-tr from-purple-100/10 via-rose-100/5 to-transparent pointer-events-none" />
-                  <div className="absolute top-4 left-4 text-purple-300 text-xl animate-pulse">✦</div>
-                  <div className="absolute bottom-4 right-4 text-amber-300 text-xl animate-pulse">★</div>
+                  <div className="absolute top-4 left-4 text-purple-300 text-xl">✦</div>
+                  <div className="absolute bottom-4 right-4 text-amber-300 text-xl">★</div>
                 </div>
 
                 {/* Specs */}
                 <div className="bg-white border border-stone-200/60 p-5 rounded-2xl space-y-3 shadow-sm">
-                  <span className="font-bold text-purple-800 text-xs uppercase tracking-wider block">Metaphysical Spec Parameters</span>
-                  <div className="space-y-2 text-xs font-light text-stone-600">
+                  <span className="font-semibold text-stone-900 text-sm block">Details</span>
+                  <div className="space-y-2 text-xs font-normal text-stone-600">
                     <div className="flex justify-between border-b border-stone-100 pb-1">
-                      <span className="font-medium text-stone-700">Resonance Node</span>
+                      <span className="font-medium text-stone-700">Resonance</span>
                       <span>{selectedProduct.resonance}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="font-medium text-stone-700">Chakra Node</span>
+                      <span className="font-medium text-stone-700">Chakra</span>
                       <span>{selectedProduct.node}</span>
                     </div>
                   </div>
@@ -432,10 +433,10 @@ Please confirm my order. Thank you! 🙏`;
 
                 {/* Supporting Card 1: Cleansing Info */}
                 <div className="bg-white border border-stone-200/60 p-5 rounded-2xl shadow-sm space-y-3 flex gap-4 items-start">
-                  <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-2xl shrink-0 border border-amber-100/50">☀️</div>
+                  <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"><Icon name="sun" className="w-7 h-7" /></div>
                   <div className="space-y-1">
-                    <h4 className="font-serif text-sm font-bold text-stone-900 leading-snug">Solar Peak Cleansed & Programmed</h4>
-                    <p className="text-[11px] text-stone-500 font-light leading-relaxed">
+                    <h4 className="font-serif text-sm font-bold text-stone-900 leading-snug">Cleansed in sunlight</h4>
+                    <p className="text-xs text-stone-500 font-normal leading-relaxed">
                       Every {selectedProduct.name} specimen is hand-selected, cleansed with pure Himalayan rock salts, and energized under peak noon solar transits to activate its unique {selectedProduct.node} frequencies.
                     </p>
                   </div>
@@ -443,10 +444,10 @@ Please confirm my order. Thank you! 🙏`;
 
                 {/* Supporting Card 2: Placement Guide */}
                 <div className="bg-white border border-stone-200/60 p-5 rounded-2xl shadow-sm space-y-3 flex gap-4 items-start">
-                  <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-2xl shrink-0 border border-purple-100/50">🧭</div>
+                  <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0"><Icon name="compass" className="w-7 h-7" /></div>
                   <div className="space-y-1">
-                    <h4 className="font-serif text-sm font-bold text-stone-900 leading-snug">Apothecary Placement Instructions</h4>
-                    <p className="text-[11px] text-stone-500 font-light leading-relaxed">
+                    <h4 className="font-serif text-sm font-bold text-stone-900 leading-snug">Where to keep it</h4>
+                    <p className="text-xs text-stone-500 font-normal leading-relaxed">
                       Place this {selectedProduct.name} in the key quadrant matching the {selectedProduct.node} (living rooms, study desks, cash boxes, or bedrooms) to attract optimal spatial balance.
                     </p>
                   </div>
@@ -456,20 +457,20 @@ Please confirm my order. Thank you! 🙏`;
               {/* Right Column: Title, Benefits, Form */}
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 bg-purple-50 text-purple-700 rounded-full border border-purple-100/40 inline-block">
+                  <span className="text-xs font-medium px-2.5 py-1 bg-purple-50 text-purple-700 rounded-full border border-purple-100/40 inline-block">
                     {selectedProduct.label}
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 leading-tight">{selectedProduct.name}</h2>
-                  <p className="text-xs sm:text-sm text-stone-500 font-light leading-relaxed">{selectedProduct.desc}</p>
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white leading-tight">{selectedProduct.name}</h2>
+                  <p className="text-sm sm:text-base text-purple-100 leading-relaxed">{selectedProduct.desc}</p>
                 </div>
 
                 {/* Benefits */}
                 <div className="space-y-2.5">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-stone-700">Chakra Alignment Benefits</h4>
+                  <h4 className="text-sm font-semibold text-amber-300">Benefits</h4>
                   <ul className="grid grid-cols-1 gap-2">
                     {selectedProduct.benefits.map((benefit, bi) => (
-                      <li key={bi} className="flex items-start gap-2.5 text-xs text-stone-600 leading-relaxed font-light">
-                        <span className="text-purple-600 text-sm shrink-0 mt-0.5">✦</span>
+                      <li key={bi} className="flex items-start gap-2.5 text-sm text-purple-100 leading-relaxed">
+                        <Icon name="check" className="w-4 h-4 text-amber-300 mt-0.5" />
                         <span>{benefit}</span>
                       </li>
                     ))}
@@ -479,14 +480,14 @@ Please confirm my order. Thank you! 🙏`;
                 {/* Form */}
                 <form onSubmit={handleSubmitOrder} className="bg-white border border-stone-200/60 rounded-3xl p-6 space-y-4 shadow-sm">
                   <h3 className="text-sm font-bold text-stone-900 border-b border-stone-100 pb-3 flex items-center gap-2">
-                    <span>📋</span> Order Checkout Details
+                    <Icon name="list" className="w-5 h-5 text-purple-700" /> Order details
                   </h3>
 
                   <div className="space-y-3.5">
                     
                     {/* Full Name */}
                     <div className="space-y-1 font-sans">
-                      <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide">
+                      <label className="label">
                         Full Name <span className="text-rose-500 font-bold">*</span>
                       </label>
                       <input
@@ -494,14 +495,14 @@ Please confirm my order. Thank you! 🙏`;
                         placeholder="e.g. Aditi Roy"
                         value={form.fullName}
                         onChange={onFieldChange('fullName')}
-                        className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/60 text-stone-855 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300 transition-all placeholder:text-stone-300"
+                        className="field"
                         required
                       />
                     </div>
 
                     {/* Phone Number */}
                     <div className="space-y-1 font-sans">
-                      <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide">
+                      <label className="label">
                         WhatsApp Number <span className="text-rose-500 font-bold">*</span>
                       </label>
                       <input
@@ -509,14 +510,14 @@ Please confirm my order. Thank you! 🙏`;
                         placeholder="e.g. 9876543210"
                         value={form.phone}
                         onChange={onFieldChange('phone')}
-                        className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/60 text-stone-855 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300 transition-all placeholder:text-stone-300"
+                        className="field"
                         required
                       />
                     </div>
 
                     {/* Email Address */}
                     <div className="space-y-1 font-sans">
-                      <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide">
+                      <label className="label">
                         Email Address <span className="text-rose-500 font-bold">*</span>
                       </label>
                       <input
@@ -524,14 +525,14 @@ Please confirm my order. Thank you! 🙏`;
                         placeholder="e.g. aditi@gmail.com"
                         value={form.email}
                         onChange={onFieldChange('email')}
-                        className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/60 text-stone-855 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300 transition-all placeholder:text-stone-300"
+                        className="field"
                         required
                       />
                     </div>
 
                     {/* Shipping Address */}
                     <div className="space-y-1 font-sans">
-                      <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide">
+                      <label className="label">
                         Shipping Address <span className="text-rose-500 font-bold">*</span>
                       </label>
                       <textarea
@@ -539,7 +540,7 @@ Please confirm my order. Thank you! 🙏`;
                         placeholder="Complete postal address for delivery..."
                         value={form.address}
                         onChange={onFieldChange('address')}
-                        className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/60 text-stone-855 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300 transition-all placeholder:text-stone-300 resize-none"
+                        className="field"
                         required
                       />
                     </div>
@@ -547,13 +548,13 @@ Please confirm my order. Thank you! 🙏`;
                     {/* Dynamic selectors based on pricingType */}
                     {selectedProduct.pricingType === 'per-gram' && (
                       <div className="space-y-1 font-sans">
-                        <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide">
+                        <label className="label">
                           Select Specimen Weight <span className="text-rose-500 font-bold">*</span>
                         </label>
                         <select
                           value={form.weight}
                           onChange={onFieldChange('weight')}
-                          className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/60 text-stone-855 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300 transition-all"
+                          className="field"
                         >
                           {GRAM_OPTIONS.map(g => (
                             <option key={g.value} value={g.value}>
@@ -566,13 +567,13 @@ Please confirm my order. Thank you! 🙏`;
 
                     {selectedProduct.pricingType === 'size-based' && selectedProduct.sizes && (
                       <div className="space-y-1 font-sans">
-                        <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wide">
+                        <label className="label">
                           Select Specimen Size/Type <span className="text-rose-500 font-bold">*</span>
                         </label>
                         <select
                           value={form.sizeIndex}
                           onChange={onFieldChange('sizeIndex')}
-                          className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/60 text-stone-855 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300 transition-all"
+                          className="field"
                         >
                           {selectedProduct.sizes.map((s, idx) => (
                             <option key={idx} value={idx.toString()}>
@@ -586,22 +587,22 @@ Please confirm my order. Thank you! 🙏`;
                     {/* Quantity & Calculations */}
                     <div className="pt-2 border-t border-stone-100 flex items-center justify-between">
                       <div className="space-y-0.5">
-                        <span className="block text-[10px] text-stone-400 font-sans uppercase font-bold tracking-wide">Quantity</span>
+                        <span className="block text-sm text-stone-600 font-medium">Quantity</span>
                         <div className="flex items-center bg-stone-50 border border-stone-200/60 rounded-xl px-2.5 py-1 shrink-0 mt-1">
                           <button
                             type="button"
                             onClick={() => setDetailQty(Math.max(1, detailQty - 1))}
-                            className="w-5 h-5 text-stone-500 hover:text-purple-700 font-bold text-sm flex items-center justify-center"
+                            className="w-8 h-8 text-stone-700 hover:text-purple-700 font-bold text-sm flex items-center justify-center"
                           >
                             -
                           </button>
-                          <span className="w-8 text-center text-xs font-bold text-stone-800 font-mono">
+                          <span className="w-8 text-center text-xs font-bold text-stone-800 tabular-nums">
                             {detailQty}
                           </span>
                           <button
                             type="button"
                             onClick={() => setDetailQty(detailQty + 1)}
-                            className="w-5 h-5 text-stone-500 hover:text-purple-700 font-bold text-sm flex items-center justify-center"
+                            className="w-8 h-8 text-stone-700 hover:text-purple-700 font-bold text-sm flex items-center justify-center"
                           >
                             +
                           </button>
@@ -609,8 +610,8 @@ Please confirm my order. Thank you! 🙏`;
                       </div>
 
                       <div className="text-right">
-                        <span className="text-[10px] text-stone-400 font-sans block uppercase font-bold tracking-wide">Total Price</span>
-                        <span className="text-lg font-bold text-stone-900 font-mono block mt-1">
+                        <span className="text-sm text-stone-600 block font-medium">Total Price</span>
+                        <span className="text-lg font-bold text-stone-900 tabular-nums block mt-1">
                           ₹{totalPrice.toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -621,14 +622,14 @@ Please confirm my order. Thank you! 🙏`;
                   {/* Submit */}
                   <button
                     type="submit"
-                    className="w-full py-3.5 bg-[#25D366] hover:bg-[#20bd5c] active:scale-[0.98] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 mt-4 uppercase tracking-wider"
+                    className="btn btn-whatsapp w-full mt-4"
                   >
                     <svg className="w-4.5 h-4.5 fill-white" viewBox="0 0 24 24">
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                     </svg>
                     Place Order via WhatsApp
                   </button>
-                  <p className="text-center text-[10px] text-stone-400 font-light -mt-2">
+                  <p className="text-center text-[11px] text-stone-500 font-normal -mt-2">
                     Orders pre-filled and sent to our team registry. Tapping opens WhatsApp.
                   </p>
                 </form>
