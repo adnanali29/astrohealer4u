@@ -90,7 +90,7 @@ export const SERVICES: ConsultationService[] = [
     reviews: 5180,
     rating: 5,
     chatPrice: 3100, chatDur: '30 min',
-    callPrice: 5100, callDur: '45 min',
+    callPrice: 5000, callDur: '45 min',
     videoPrice: 7100, videoDur: '45 min',
     badge: 'Offer',
     icon: '🔭',
@@ -240,6 +240,38 @@ export const SERVICES: ConsultationService[] = [
     isCombo: true,
     icon: '🎁',
     bg: 'from-purple-100 via-rose-100 to-amber-100',
+  },
+  {
+    id: 's11',
+    name: 'Garima Verma',
+    image: '/garima-hero.webp',
+    title: 'ONE QUESTION',
+    desc: 'Ask one question about your chart and get a clear answer.',
+    languages: 'English, Hindi',
+    experience: '10+ Years',
+    reviews: 0,
+    rating: 5,
+    chatPrice: 500, chatDur: null,
+    callPrice: null, callDur: null,
+    badge: null,
+    icon: '❓',
+    bg: 'from-amber-100 to-yellow-100',
+  },
+  {
+    id: 's12',
+    name: 'Garima Verma',
+    image: '/garima-hero.webp',
+    title: '3 QUESTIONS SESSION',
+    desc: 'Ask any three questions about your chart in one session.',
+    languages: 'English, Hindi',
+    experience: '10+ Years',
+    reviews: 0,
+    rating: 5,
+    chatPrice: 1100, chatDur: null,
+    callPrice: null, callDur: null,
+    badge: null,
+    icon: '💬',
+    bg: 'from-amber-100 to-yellow-100',
   },
 ];
 
@@ -2159,7 +2191,7 @@ export interface FaqItem {
 
 export const FAQ_ITEMS_DEFAULT: FaqItem[] = [
   {
-    question: 'How exact must my descent (birth) parameters be?',
+    question: 'How exact does my birth time need to be?',
     answer: 'While birth dates are solid anchors, approximate birth hours ensure the accuracy of your Rising Sign (Ascendant) and House coordinate angles, which fluctuate every few minutes. If unspecified, we synthesize your chart aligned to solar noon transits.',
   },
   {
@@ -2171,7 +2203,7 @@ export const FAQ_ITEMS_DEFAULT: FaqItem[] = [
     answer: 'Once booking is secured, our automatic system prepares your high-resolution vector PDF transit charts. You will receive an initial email checklist with preparatory question fields, followed by a secure custom Zoom invitation for our live hour.',
   },
   {
-    question: 'Can I order items to be gifted to another\'s coordinates?',
+    question: 'Can I send an order as a gift?',
     answer: 'Certainly. Simply customize your destination coordinates during our checkout bundle process. We will wrap the package in elegant, unbranded linen sheets accompanied by a beautiful custom handwritten zodiac-theme card.',
   },
 ];
