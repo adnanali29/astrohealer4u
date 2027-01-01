@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { changeCredentials, getSessionAdmin } from '@/lib/auth';
 import { 
   SERVICES, 
   FAQ_ITEMS_DEFAULT, 
@@ -150,7 +151,6 @@ export async function GET() {
     const categoriesRes = await query('SELECT * FROM shop_categories');
     const subProductsRes = await query('SELECT * FROM sub_crystal_products');
     const settingsRes = await query('SELECT * FROM site_settings');
-    const credsRes = await query('SELECT email, password FROM admin_credentials LIMIT 1');
 
     // Parse site settings
     const settings: Record<string, any> = {};
@@ -228,8 +228,6 @@ export async function GET() {
       stars: parseInt(row.stars)
     }));
 
-    const credentials = credsRes.rows[0] || { email: '1', password: '1' };
-
     return NextResponse.json({
       success: true,
       heroTitle: settings.heroTitle || 'Unveil Your Cosmic Blueprint',
@@ -243,9 +241,7 @@ export async function GET() {
       testimonials,
       faqs,
       shopCategories,
-      shopSubProducts: subProducts,
-      adminEmail: credentials.email,
-      adminPassword: credentials.password
+      shopSubProducts: subProducts
     });
   } catch (error: any) {
     console.error('API Error in GET, returning fallback data:', error);
@@ -262,16 +258,19 @@ export async function GET() {
       testimonials: TESTIMONIALS_DEFAULT,
       faqs: FAQ_ITEMS_DEFAULT,
       shopCategories: SHOP_CATEGORIES,
-      shopSubProducts: CRYSTAL_SUB_PRODUCTS,
-      adminEmail: '1',
-      adminPassword: '1'
+      shopSubProducts: CRYSTAL_SUB_PRODUCTS
     });
   }
 }
 
-// POST to update site data in PostgreSQL
+// POST to update site data in PostgreSQL (admin only)
 export async function POST(req: Request) {
   try {
+    const admin = await getSessionAdmin();
+    if (!admin) {
+      return NextResponse.json({ success: false, error: 'Please log in again.' }, { status: 401 });
+    }
+
     const { action, data } = await req.json();
 
     switch (action) {
@@ -515,13 +514,10 @@ export async function POST(req: Request) {
 
       case 'updateAdminCredentials': {
         const { email, password } = data;
-        // Check if row exists, if so update first row. Otherwise insert.
-        const check = await query('SELECT id FROM admin_credentials LIMIT 1');
-        if (check.rows.length > 0) {
-          await query('UPDATE admin_credentials SET email = $1, password = $2 WHERE id = $3', [email, password, check.rows[0].id]);
-        } else {
-          await query('INSERT INTO admin_credentials (email, password) VALUES ($1, $2)', [email, password]);
+        if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password.trim()) {
+          return NextResponse.json({ success: false, error: 'Email and password are required.' }, { status: 400 });
         }
+        await changeCredentials(admin, email, password);
         break;
       }
 
