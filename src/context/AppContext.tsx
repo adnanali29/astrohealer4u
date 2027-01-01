@@ -79,9 +79,11 @@ interface AppContextType {
   deleteShopSubProduct: (id: string) => void;
 
   // Admin credentials
-  adminEmail: string;
-  adminPassword: string;
-  updateAdminCredentials: (email: string, password: string) => void;
+  adminEmail: string | null; // null = not signed in
+  checkAdminSession: () => Promise<void>;
+  loginAdmin: (email: string, password: string) => Promise<string | null>; // resolves to an error message, or null
+  logoutAdmin: () => Promise<boolean>;
+  updateAdminCredentials: (email: string, password: string) => Promise<boolean>;
 }
 
 interface Toast {
@@ -95,14 +97,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const [activeTab, setActiveTab] = useState('home');
+  const activeTab = pathname === '/' ? 'home' : pathname.slice(1);
   const [audioEnabled, setAudioEnabled] = useState(true);
 
-  // Sync activeTab with URL path
-  useEffect(() => {
-    const tab = pathname === '/' ? 'home' : pathname.slice(1);
-    setActiveTab(tab);
-  }, [pathname]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
@@ -132,8 +129,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [shopSubProducts, setShopSubProducts] = useState<SubCrystalProduct[]>(CRYSTAL_SUB_PRODUCTS);
 
   // Admin credentials
-  const [adminEmail, setAdminEmail] = useState('1');
-  const [adminPassword, setAdminPassword] = useState('1');
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
 
   // Load from database on mount safely
   useEffect(() => {
@@ -154,8 +150,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setContactPhone(data.contactPhone);
           setShopCategories(data.shopCategories);
           setShopSubProducts(data.shopSubProducts);
-          setAdminEmail(data.adminEmail);
-          setAdminPassword(data.adminPassword);
         }
       } catch (err) {
         console.error('Failed to load database config, falling back:', err);
@@ -164,235 +158,165 @@ export function AppProvider({ children }: { children: ReactNode }) {
     loadData();
   }, []);
 
+  const showToast = useCallback((message: string) => {
+    const id = Math.random().toString(36).slice(2);
+    setToasts(prev => [...prev, { id, message }]);
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== id));
+    }, 4000);
+  }, []);
+
+  // Saves an admin change. Returns false and tells the admin when it was not stored.
+  const saveToDb = useCallback(async (action: string, data: unknown): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, data }),
+      });
+      if (res.ok) return true;
+      if (res.status === 401) {
+        setAdminEmail(null);
+        showToast('Not saved: your session has ended. Please log in again.');
+        return false;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    showToast('Not saved: the change could not be stored in the database.');
+    return false;
+  }, [showToast]);
+
   const updateHero = useCallback(async (title: string, sub: string, stats: typeof heroStats) => {
     setHeroTitle(title);
     setHeroSub(sub);
     setHeroStats(stats);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'updateHero', data: { title, sub, stats } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('updateHero', { title, sub, stats });
+  }, [saveToDb]);
 
   const updateDisplayedServices = useCallback(async (ids: string[]) => {
     setDisplayedServices(ids);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'updateDisplayedServices', data: { ids } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('updateDisplayedServices', { ids });
+  }, [saveToDb]);
 
   const addTestimonial = useCallback(async (t: TestimonialItem) => {
     setTestimonials(prev => [t, ...prev]);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'addTestimonial', data: t }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('addTestimonial', t);
+  }, [saveToDb]);
 
   const addFaq = useCallback(async (f: FaqItem) => {
     setFaqs(prev => [...prev, f]);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'addFaq', data: f }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('addFaq', f);
+  }, [saveToDb]);
 
   const editFaq = useCallback(async (index: number, f: FaqItem) => {
     setFaqs(prev => prev.map((item, idx) => idx === index ? f : item));
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'editFaq', data: { index, ...f } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('editFaq', { index, ...f });
+  }, [saveToDb]);
 
   const deleteFaq = useCallback(async (index: number) => {
     setFaqs(prev => prev.filter((_, idx) => idx !== index));
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'deleteFaq', data: { index } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('deleteFaq', { index });
+  }, [saveToDb]);
 
   const addService = useCallback(async (s: ConsultationService) => {
     setServices(prev => [...prev, s]);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'addService', data: s }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('addService', s);
+  }, [saveToDb]);
 
   const editService = useCallback(async (id: string, updatedFields: Partial<ConsultationService>) => {
     setServices(prev => prev.map(s => s.id === id ? { ...s, ...updatedFields } : s));
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'editService', data: { id, fields: updatedFields } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('editService', { id, fields: updatedFields });
+  }, [saveToDb]);
 
   const deleteService = useCallback(async (id: string) => {
     setServices(prev => prev.filter(s => s.id !== id));
     setDisplayedServices(prev => prev.filter(item => item !== id));
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'deleteService', data: { id } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('deleteService', { id });
+  }, [saveToDb]);
 
   const updateContactInfo = useCallback(async (address: string, email: string, phone: string) => {
     setOfficeAddress(address);
     setContactEmail(email);
     setContactPhone(phone);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'updateContactInfo', data: { address, email, phone } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('updateContactInfo', { address, email, phone });
+  }, [saveToDb]);
 
   // Shop CRUD
   const addShopCategory = useCallback(async (cat: ShopCategory) => {
     setShopCategories(prev => [...prev, cat]);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'addShopCategory', data: cat }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('addShopCategory', cat);
+  }, [saveToDb]);
 
   const editShopCategory = useCallback(async (id: string, fields: Partial<ShopCategory>) => {
     setShopCategories(prev => prev.map(c => c.id === id ? { ...c, ...fields } : c));
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'editShopCategory', data: { id, fields } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('editShopCategory', { id, fields });
+  }, [saveToDb]);
 
   const deleteShopCategory = useCallback(async (id: string) => {
     setShopCategories(prev => prev.filter(c => c.id !== id));
     setShopSubProducts(prev => prev.filter(p => p.categoryId !== id));
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'deleteShopCategory', data: { id } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('deleteShopCategory', { id });
+  }, [saveToDb]);
 
   const addShopSubProduct = useCallback(async (prod: SubCrystalProduct) => {
     setShopSubProducts(prev => [...prev, prod]);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'addShopSubProduct', data: prod }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
+    await saveToDb('addShopSubProduct', prod);
+  }, [saveToDb]);
 
   const editShopSubProduct = useCallback(async (id: string, fields: Partial<SubCrystalProduct>) => {
     setShopSubProducts(prev => prev.map(p => p.id === id ? { ...p, ...fields } : p));
+    await saveToDb('editShopSubProduct', { id, fields });
+  }, [saveToDb]);
+
+  const deleteShopSubProduct = useCallback(async (id: string) => {
+    setShopSubProducts(prev => prev.filter(p => p.id !== id));
+    await saveToDb('deleteShopSubProduct', { id });
+  }, [saveToDb]);
+
+  const checkAdminSession = useCallback(async () => {
     try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'editShopSubProduct', data: { id, fields } }),
-      });
+      const res = await fetch('/api/admin/session');
+      if (res.ok) setAdminEmail((await res.json()).email);
     } catch (e) {
       console.error(e);
     }
   }, []);
 
-  const deleteShopSubProduct = useCallback(async (id: string) => {
-    setShopSubProducts(prev => prev.filter(p => p.id !== id));
+  const loginAdmin = useCallback(async (email: string, password: string) => {
     try {
-      await fetch('/api/db', {
+      const res = await fetch('/api/admin/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'deleteShopSubProduct', data: { id } }),
+        body: JSON.stringify({ email, password }),
       });
+      const data = await res.json();
+      if (!res.ok) return data.error as string;
+      setAdminEmail(data.email);
+      return null;
     } catch (e) {
       console.error(e);
+      return 'Could not reach the server. Please try again.';
+    }
+  }, []);
+
+  const logoutAdmin = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/session', { method: 'DELETE' });
+      if (!res.ok) return false;
+      setAdminEmail(null);
+      return true;
+    } catch (e) {
+      console.error(e);
+      return false;
     }
   }, []);
 
   const updateAdminCredentials = useCallback(async (email: string, password: string) => {
-    setAdminEmail(email);
-    setAdminPassword(password);
-    try {
-      await fetch('/api/db', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'updateAdminCredentials', data: { email, password } }),
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
+    const saved = await saveToDb('updateAdminCredentials', { email, password });
+    if (saved) setAdminEmail(email);
+    return saved;
+  }, [saveToDb]);
 
   useEffect(() => {
     if (booking) {
@@ -404,21 +328,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [booking]);
 
-  const showToast = useCallback((message: string) => {
-    const id = Math.random().toString(36).slice(2);
-    setToasts(prev => [...prev, { id, message }]);
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-    }, 4000);
-  }, []);
-
   const playTone = useCallback((freq: number, type: OscillatorType = 'sine', vol: number = 0.25) => {
     if (audioEnabled) generateCelestialTone(freq, type, vol, audioEnabled);
   }, [audioEnabled]);
 
   const switchTab = useCallback((tab: string) => {
     generateCelestialTone(440, 'sine', 0.1, audioEnabled);
-    setActiveTab(tab);
     const path = tab === 'home' ? '/' : `/${tab}`;
     router.push(path);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -428,7 +343,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAudioEnabled(prev => {
       const next = !prev;
       if (next) generateCelestialTone(880, 'sine', 0.1, true);
-      showToast(next ? 'Celestial Chime systems synchronized successfully ✨' : 'Soundscape system muted.');
+      showToast(next ? 'Sound is on' : 'Sound is off');
       return next;
     });
   }, [showToast]);
@@ -442,13 +357,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return [...prev, { ...product, qty: 1 }];
     });
     generateCelestialTone(523.25, 'triangle', 0.22, audioEnabled);
-    showToast(`Added ${product.name} to your sacred bundle! ✨`);
+    showToast(`Added ${product.name} to your cart`);
   }, [audioEnabled, showToast]);
 
   const removeFromCart = useCallback((id: string) => {
     setCart(prev => {
       const item = prev.find(i => i.id === id);
-      if (item) showToast(`Purged ${item.name} from spatial bundle.`);
+      if (item) showToast(`Removed ${item.name} from your cart`);
       return prev.filter(i => i.id !== id);
     });
     generateCelestialTone(293.66, 'sine', 0.15, audioEnabled);
@@ -461,7 +376,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const newQty = item.qty + change;
       if (newQty <= 0) {
         generateCelestialTone(293.66, 'sine', 0.15, audioEnabled);
-        showToast("Item purged from bundle registry.");
+        showToast("Removed from your cart");
         return prev.filter(i => i.id !== id);
       }
       generateCelestialTone(392.00, 'sine', 0.1, audioEnabled);
@@ -473,11 +388,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setWishlist(prev => {
       if (prev.includes(id)) {
         generateCelestialTone(293.66, 'sine', 0.1, audioEnabled);
-        showToast("Item removed from your planet desires.");
+        showToast("Removed from your wishlist");
         return prev.filter(i => i !== id);
       }
       generateCelestialTone(587.33, 'sine', 0.15, audioEnabled);
-      showToast("Item mapped directly into your desires! 💖");
+      showToast("Added to your wishlist");
       return [...prev, id];
     });
   }, [audioEnabled, showToast]);
@@ -512,7 +427,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       shopCategories, shopSubProducts,
       updateHero, updateDisplayedServices, addTestimonial, addFaq, editFaq, deleteFaq, addService, editService, deleteService, updateContactInfo,
       addShopCategory, editShopCategory, deleteShopCategory, addShopSubProduct, editShopSubProduct, deleteShopSubProduct,
-      adminEmail, adminPassword, updateAdminCredentials,
+      adminEmail, checkAdminSession, loginAdmin, logoutAdmin, updateAdminCredentials,
     }}>
       {children}
     </AppContext.Provider>

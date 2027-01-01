@@ -12,11 +12,11 @@ export default function WhatsAppButton() {
       href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#20bd5c] rounded-full shadow-lg hover:shadow-2xl hover:shadow-green-500/20 hover:scale-110 active:scale-95 transition-all duration-300 group"
+      className="fixed bottom-5 right-5 z-40 flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#20bd5c] rounded-full shadow-lg hover:shadow-2xl hover:shadow-green-500/20 hover:scale-110 active:scale-95 transition-all duration-300 group"
       aria-label="Chat on WhatsApp"
     >
       {/* Pulse rings */}
-      <span className="absolute inline-flex h-full w-full rounded-full bg-[#25D366]/40 animate-ping opacity-75 -z-10" />
+      <span className="absolute inline-flex h-full w-full rounded-full bg-[#25D366]/40 opacity-0 -z-10" />
       
       {/* WhatsApp SVG Icon */}
       <svg
@@ -27,8 +27,8 @@ export default function WhatsAppButton() {
       </svg>
 
       {/* Floating tooltip hint on hover */}
-      <span className="absolute right-16 bg-stone-900 text-white text-[11px] font-semibold tracking-wider px-3 py-1.5 rounded-xl shadow-lg border border-stone-850 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 translate-x-2 transition-all duration-300 select-none">
-        Chat with Us ✨
+      <span className="absolute right-16 bg-stone-900 text-white text-xs font-semibold tracking-wider px-3 py-1.5 rounded-xl shadow-lg border border-stone-850 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 translate-x-2 transition-all duration-300 select-none">
+        Chat with us
       </span>
     </a>
   );

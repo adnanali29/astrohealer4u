@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import Icon, { type IconName } from '@/components/Icon';
 import { useApp } from '@/context/AppContext';
 
-const TAROT_CARDS = [
+const TAROT_CARDS: { id: string; icon: IconName; title: string; emoji: IconName; message: string; element: string; color: string; borderColor: string; textColor: string }[] = [
   {
     id: 'c1',
-    icon: '🧭',
+    icon: 'compass',
     title: 'The Luminary Star',
-    emoji: '✨',
+    emoji: 'sparkle',
     message: '"A beacon of hope, clarity, and unexpected breakthroughs. Trust that the Universe is paving your roadmap right now."',
     element: 'Ether',
     color: 'from-purple-950 via-slate-900 to-stone-900',
@@ -17,9 +18,9 @@ const TAROT_CARDS = [
   },
   {
     id: 'c2',
-    icon: '✦',
+    icon: 'star',
     title: 'The Divine Empress',
-    emoji: '🌸',
+    emoji: 'flower',
     message: '"Nurture your physical body and creative projects. Great manifestations demand patience, sensory comfort, and self-kindness."',
     element: 'Earth',
     color: 'from-rose-950 via-stone-900 to-purple-950',
@@ -28,9 +29,9 @@ const TAROT_CARDS = [
   },
   {
     id: 'c3',
-    icon: '🌙',
+    icon: 'moon',
     title: 'The Cosmic Void',
-    emoji: '🌌',
+    emoji: 'galaxy',
     message: '"A call to pause and reflect. Silence external noises. Your subconscious currently holds the keys you seek."',
     element: 'Void',
     color: 'from-indigo-950 via-slate-900 to-stone-950',
@@ -47,13 +48,13 @@ export default function TarotSection() {
     if (flipped.has(id)) return;
     playTone(523.25, 'triangle', 0.3);
     setFlipped(prev => new Set([...prev, id]));
-    showToast('Celestial Tarot aspect revealed! ✨');
+    showToast('Your card is open');
   };
 
   const resetDeck = () => {
     playTone(293.66, 'sine', 0.15);
     setFlipped(new Set());
-    showToast('Sacred deck shuffled and distributed face down.');
+    showToast('Cards are face down again.');
   };
 
   return (
@@ -64,10 +65,10 @@ export default function TarotSection() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center space-y-3 mb-12 max-w-2xl mx-auto">
-          <span className="text-xs uppercase tracking-widest text-amber-300 font-bold block">✨ Interactive Divine Oracle</span>
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-wide">Your Daily Cosmic Tarot Deck</h2>
-          <p className="text-purple-200/80 text-xs sm:text-sm font-light leading-relaxed">
-            Focus on a question about your path. Click any face-down cosmic card to draw and flip it to synthesize your custom advice aspect.
+          <span className="eyebrow text-amber-300">Free tarot</span>
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-wide">Pick a Tarot Card</h2>
+          <p className="text-purple-200/80 text-xs sm:text-sm font-normal leading-relaxed">
+            Think of one question, then tap a card to see its message.
           </p>
         </div>
 
@@ -75,7 +76,7 @@ export default function TarotSection() {
           {TAROT_CARDS.map(card => (
             <div
               key={card.id}
-              className="w-full h-84 cursor-pointer"
+              className="w-full h-60 md:h-84 cursor-pointer"
               style={{ perspective: '1000px' }}
               onClick={() => flipCard(card.id)}
             >
@@ -91,11 +92,11 @@ export default function TarotSection() {
                   className="absolute inset-0 bg-gradient-to-tr from-stone-900 via-stone-950 to-purple-950 p-5 rounded-2xl flex flex-col items-center justify-between text-amber-200 border-2 border-amber-400/40 shadow-xl backdrop-blur-md"
                   style={{ backfaceVisibility: 'hidden' }}
                 >
-                  <span className="text-xs tracking-widest text-amber-300 font-serif font-extrabold uppercase">ASTROHEALER4U ORACLE</span>
-                  <div className="w-20 h-20 rounded-full border-2 border-dashed border-amber-300/50 flex items-center justify-center bg-amber-400/5 shadow-inner">
-                    <span className="text-3xl animate-spin text-amber-300" style={{ animationDuration: '20s', display: 'inline-block' }}>{card.icon}</span>
+                  <span className="text-sm text-amber-300 font-serif">astrohealer4U</span>
+                  <div className="w-20 h-20 rounded-full border border-amber-300/50 flex items-center justify-center bg-amber-400/5">
+                    <Icon name={card.icon} className="w-11 h-11" />
                   </div>
-                  <span className="text-[10px] tracking-widest text-amber-300/80 font-mono uppercase bg-amber-400/10 px-3 py-1 rounded-full border border-amber-300/20">REVEAL ALIGNMENT ✦</span>
+                  <span className="text-sm font-medium text-amber-200 bg-amber-400/10 px-4 py-1.5 rounded-full border border-amber-300/20">Tap to open</span>
                 </div>
 
                 {/* Front (revealed) */}
@@ -103,11 +104,11 @@ export default function TarotSection() {
                   className={`absolute inset-0 bg-gradient-to-tr ${card.color} p-6 rounded-2xl flex flex-col items-center justify-between text-white border-2 ${card.borderColor} shadow-2xl backdrop-blur-md`}
                   style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
                 >
-                  <div className={`text-xs uppercase tracking-widest font-extrabold ${card.textColor}`}>{card.title}</div>
-                  <div className="text-5xl animate-bounce drop-shadow-md">{card.emoji}</div>
+                  <div className={`text-base font-serif ${card.textColor}`}>{card.title}</div>
+                  <Icon name={card.emoji} className={`w-14 h-14 ${card.textColor}`} />
                   <div className="text-center space-y-2">
-                    <p className="text-xs text-purple-100/90 leading-relaxed font-light italic">{card.message}</p>
-                    <span className={`text-[10px] font-mono block pt-1 font-bold tracking-wider uppercase ${card.textColor}`}>Alignment Element: {card.element}</span>
+                    <p className="text-sm text-purple-50 leading-relaxed">{card.message}</p>
+                    <span className={`text-xs block pt-1 font-medium ${card.textColor}`}>Element: {card.element}</span>
                   </div>
                 </div>
               </div>
@@ -118,9 +119,9 @@ export default function TarotSection() {
         <div className="text-center mt-10">
           <button
             onClick={resetDeck}
-            className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-stone-950 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 rounded-full hover:scale-105 transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
+            className="btn btn-gold"
           >
-            Reshuffle Sacred Deck
+            Start again
           </button>
         </div>
       </div>

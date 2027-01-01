@@ -46,11 +46,13 @@ export default function AdminTab() {
     editShopSubProduct,
     deleteShopSubProduct,
     adminEmail,
-    adminPassword,
+    checkAdminSession,
+    loginAdmin,
+    logoutAdmin,
     updateAdminCredentials,
   } = useApp();
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const isLoggedIn = adminEmail !== null;
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -185,25 +187,30 @@ export default function AdminTab() {
     if (contactPhone) setTempPhone(contactPhone);
   }, [officeAddress, contactEmail, contactPhone]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  // Stay signed in after a page reload
+  useEffect(() => {
+    checkAdminSession();
+  }, [checkAdminSession]);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginEmail === adminEmail && loginPassword === adminPassword) {
-      playTone(880, 'sine', 0.15);
-      setIsLoggedIn(true);
-      setLoginError('');
-      setLoginEmail('');
-      setLoginPassword('');
-      showToast('Welcome, Garima! 💫');
-    } else {
+    const error = await loginAdmin(loginEmail, loginPassword);
+    if (error) {
       playTone(220, 'sine', 0.1);
-      setLoginError('Invalid email or password. Please try again.');
+      setLoginError(error);
+      return;
     }
+    playTone(880, 'sine', 0.15);
+    setLoginError('');
+    setLoginEmail('');
+    setLoginPassword('');
+    showToast('Welcome, Garima! 💫');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     playTone(330, 'sine', 0.08);
-    setIsLoggedIn(false);
-    showToast('Aura registry locked.');
+    const done = await logoutAdmin();
+    showToast(done ? 'Aura registry locked.' : 'Could not log out. Please try again.');
   };
 
   const handleSaveHero = (e: React.FormEvent) => {
@@ -1886,7 +1893,7 @@ export default function AdminTab() {
                   <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-100 to-rose-100 flex items-center justify-center text-xl shadow-sm">⚙️</div>
                   <div>
                     <h3 className="text-lg font-serif font-bold text-stone-900">Admin Credentials Settings</h3>
-                    <p className="text-xs text-stone-500 font-light mt-0.5">Update the login email and password for the Admin Console. Changes are saved in the browser and persist across sessions.</p>
+                    <p className="text-xs text-stone-500 font-light mt-0.5">Update the login email and password for the Admin Console. Changes are saved in the database.</p>
                   </div>
                 </div>
               </div>
@@ -1901,18 +1908,18 @@ export default function AdminTab() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-stone-400">Password:</span>
-                    <span className="font-mono font-semibold text-stone-700 bg-white px-2 py-0.5 rounded-lg border border-stone-200">{'•'.repeat(adminPassword.length)}</span>
+                    <span className="font-mono font-semibold text-stone-700 bg-white px-2 py-0.5 rounded-lg border border-stone-200">••••••••</span>
                   </div>
                 </div>
               </div>
 
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   if (!settingsEmail.trim()) { showToast('Email cannot be empty.'); return; }
                   if (!settingsPassword.trim()) { showToast('Password cannot be empty.'); return; }
                   if (settingsPassword !== settingsConfirmPassword) { showToast('Passwords do not match!'); return; }
-                  updateAdminCredentials(settingsEmail.trim(), settingsPassword);
+                  if (!(await updateAdminCredentials(settingsEmail.trim(), settingsPassword))) return;
                   playTone(659.25, 'sine', 0.1);
                   showToast('Admin credentials updated successfully! 🔐');
                   setSettingsEmail('');
