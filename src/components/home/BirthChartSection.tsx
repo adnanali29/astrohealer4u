@@ -1,75 +1,63 @@
 'use client';
 
 import { useState, useId } from 'react';
+import Icon, { type IconName } from '@/components/Icon';
 import { useApp } from '@/context/AppContext';
-import { ZODIAC_SIGNS } from '@/lib/data';
+import { CITIES, findCity } from '@/lib/cities';
+import { castKundli, houseOf, RASHIS, type Kundli } from '@/lib/kundli';
 
-type ChartState = 'waiting' | 'calculating' | 'results';
+// Centre of each house in the North Indian chart, house 1 at the top, then anticlockwise.
+const HOUSE_POS = [[100, 50], [50, 22], [22, 50], [50, 100], [22, 150], [50, 178], [100, 150], [150, 178], [178, 150], [150, 100], [178, 50], [150, 22]];
 
-interface NatalData {
-  sun: string;
-  moon: string;
-  asc: string;
-  summary: string;
-  rotation: number;
+function KundliChart({ kundli }: { kundli: Kundli }) {
+  const inHouse = (house: number) => [
+    house === 1 && 'La',
+    houseOf(kundli.sun, kundli.lagna) === house && 'Su',
+    houseOf(kundli.moon, kundli.lagna) === house && 'Mo',
+  ].filter(Boolean).join(' ');
+
+  return (
+    <svg viewBox="0 0 200 200" role="img" aria-label="North Indian birth chart with Lagna, Sun and Moon" className="w-full max-w-72 mx-auto">
+      <path d="M1 1h198v198H1ZM1 1l198 198M199 1 1 199M100 1l99 99-99 99-99-99Z" fill="none" stroke="#FBBF24" strokeWidth="1" strokeLinejoin="round" />
+      {HOUSE_POS.map(([x, y], i) => {
+        const marks = inHouse(i + 1);
+        return (
+          <g key={i} textAnchor="middle">
+            <text x={x} y={marks ? y - 2 : y + 3} fontSize="8" fill="#C4B5FD">{((kundli.lagna + i) % 12) + 1}</text>
+            {marks && <text x={x} y={y + 10} fontSize="10" fontWeight="700" fill="#FDE68A">{marks}</text>}
+          </g>
+        );
+      })}
+    </svg>
+  );
 }
 
 export default function BirthChartSection() {
-  const { playTone, showToast } = useApp();
-  const [chartState, setChartState] = useState<ChartState>('waiting');
-  const [natalData, setNatalData] = useState<NatalData | null>(null);
+  const { playTone } = useApp();
+  const [kundli, setKundli] = useState<Kundli | null>(null);
+  const [form, setForm] = useState({ date: '', time: '', place: '' });
+  const [placeError, setPlaceError] = useState(false);
   const dateId = useId();
   const timeId = useId();
   const placeId = useId();
 
-  const calculateChart = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const birthDate = (form.querySelector('#' + CSS.escape(dateId)) as HTMLInputElement)?.value;
-    const birthPlace = (form.querySelector('#' + CSS.escape(placeId)) as HTMLInputElement)?.value;
-
-    if (!birthDate || !birthPlace) return;
-
-    playTone(440, 'sine', 0.15);
-    setTimeout(() => playTone(659.25, 'triangle', 0.15), 350);
-
-    setChartState('calculating');
-
-    setTimeout(() => {
-      const parsedDate = new Date(birthDate);
-      const day = parsedDate.getDate() || 15;
-      const month = parsedDate.getMonth() || 6;
-
-      const sunSign = ZODIAC_SIGNS[month % 12];
-      const moonSign = ZODIAC_SIGNS[(day * 2) % 12];
-      const ascSign = ZODIAC_SIGNS[(day + month) % 12];
-
-      const elementsList = [
-        'Ethereal stardust elements', 'Igniting high flame potentials',
-        'Grounded fertile earth foundations', 'Breezy mental pathways', 'Fluid intuitive tide streams',
-      ];
-
-      setNatalData({
-        sun: `${sunSign.name} (House ${(day % 12) + 1})`,
-        moon: `${moonSign.name} (House ${((day + month) % 12) + 1})`,
-        asc: `${ascSign.name} (Ascendant Zenith)`,
-        summary: `Your stellar coordinates demonstrate a magnificent interaction between ${sunSign.name} sun and ${moonSign.name} aspects. Your spatial field is highly optimized by introducing ${elementsList[day % 5]}.`,
-        rotation: 180 + (day * 15) % 360,
-      });
-      setChartState('results');
-
-      playTone(523.25, 'sine', 0.2);
-      setTimeout(() => playTone(659.25, 'sine', 0.15), 150);
-      setTimeout(() => playTone(783.99, 'sine', 0.15), 300);
-      setTimeout(() => playTone(1046.50, 'sine', 0.25), 450);
-      showToast('Astral blueprint calculated! Dynamic house lines structured successfully. 🔮');
-    }, 1500);
+  const onChange = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm(prev => ({ ...prev, [key]: e.target.value }));
+    setKundli(null); // never show a chart that does not match the details
+    if (key === 'place') setPlaceError(false);
   };
 
-  const reset = () => {
-    playTone(293.66, 'sine', 0.15);
-    setChartState('waiting');
-    setNatalData(null);
+  const showChart = (e: React.FormEvent) => {
+    e.preventDefault();
+    const city = findCity(form.place);
+    if (!city) {
+      setPlaceError(true);
+      document.getElementById(placeId)?.focus();
+      return;
+    }
+    setForm(prev => ({ ...prev, place: city.name }));
+    setKundli(castKundli(form.date, form.time, city));
+    playTone(523.25, 'sine', 0.2);
   };
 
   return (
@@ -84,49 +72,69 @@ export default function BirthChartSection() {
           {/* Form Panel */}
           <div className="lg:col-span-5 p-8 sm:p-12 space-y-6 bg-black/25">
             <div>
-              <span className="text-xs uppercase tracking-widest text-amber-300 font-bold block mb-1">✦ Stellar Calibration</span>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white leading-tight">Procedural Natal Blueprint</h2>
-              <p className="text-purple-200/80 text-xs sm:text-sm font-light mt-2 leading-relaxed">
-                Input your exact terrestrial coordinates to map your foundational planet structures.
+              <span className="eyebrow text-amber-300">Birth chart</span>
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white leading-tight">See Your Birth Chart</h2>
+              <p className="text-purple-200/80 text-xs sm:text-sm font-normal mt-2 leading-relaxed">
+                Enter your birth date, time and place.
               </p>
             </div>
 
-            <form onSubmit={calculateChart} className="space-y-4">
+            <form onSubmit={showChart} className="space-y-4">
               <div>
-                <label htmlFor={dateId} className="block text-xs font-semibold text-purple-200 mb-1.5 uppercase tracking-wider">Date of Descent</label>
+                <label htmlFor={dateId} className="block text-sm font-medium text-purple-100 mb-1.5">Date of birth</label>
                 <input
                   type="date"
                   id={dateId}
-                  className="w-full px-4 py-3 rounded-xl border border-purple-500/30 bg-stone-900/90 text-white text-sm focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition-all placeholder:text-stone-500"
+                  min="1900-01-01"
+                  max="2050-12-31"
+                  value={form.date}
+                  onChange={onChange('date')}
+                  className="w-full px-4 py-3 rounded-xl border border-purple-500/30 bg-stone-900/90 text-white text-base sm:text-sm [color-scheme:dark] focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition-all placeholder:text-stone-500"
                   required
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor={timeId} className="block text-xs font-semibold text-purple-200 mb-1.5 uppercase tracking-wider">Descent Time</label>
+                  <label htmlFor={timeId} className="block text-sm font-medium text-purple-100 mb-1.5">Time of birth</label>
                   <input
                     type="time"
                     id={timeId}
-                    className="w-full px-4 py-3 rounded-xl border border-purple-500/30 bg-stone-900/90 text-white text-sm focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition-all placeholder:text-stone-500"
+                    value={form.time}
+                    onChange={onChange('time')}
+                    className="w-full px-4 py-3 rounded-xl border border-purple-500/30 bg-stone-900/90 text-white text-base sm:text-sm [color-scheme:dark] focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition-all placeholder:text-stone-500"
                     required
                   />
                 </div>
                 <div>
-                  <label htmlFor={placeId} className="block text-xs font-semibold text-purple-200 mb-1.5 uppercase tracking-wider">Location</label>
+                  <label htmlFor={placeId} className="block text-sm font-medium text-purple-100 mb-1.5">Place of birth</label>
                   <input
                     type="text"
                     id={placeId}
-                    placeholder="Paris, France"
-                    className="w-full px-4 py-3 rounded-xl border border-purple-500/30 bg-stone-900/90 text-white text-sm focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition-all placeholder:text-stone-500"
+                    list={`${placeId}-cities`}
+                    autoComplete="off"
+                    placeholder="Ludhiana"
+                    value={form.place}
+                    onChange={onChange('place')}
+                    aria-invalid={placeError}
+                    aria-describedby={placeError ? `${placeId}-error` : undefined}
+                    className="w-full px-4 py-3 rounded-xl border border-purple-500/30 bg-stone-900/90 text-white text-base sm:text-sm [color-scheme:dark] focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition-all placeholder:text-stone-500"
                     required
                   />
                 </div>
               </div>
+              <datalist id={`${placeId}-cities`}>
+                {CITIES.map(c => <option key={c.name} value={c.name} />)}
+              </datalist>
+              {placeError && (
+                <p id={`${placeId}-error`} role="alert" className="text-sm text-rose-300">
+                  We don&apos;t have this place yet. Please choose the nearest big city from the list.
+                </p>
+              )}
               <button
                 type="submit"
-                className="w-full py-4 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 font-extrabold text-xs tracking-wider uppercase rounded-xl shadow-lg shadow-amber-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="btn btn-gold w-full"
               >
-                🧭 Calculate Astral Mapping
+                Show my chart
               </button>
             </form>
           </div>
@@ -134,81 +142,41 @@ export default function BirthChartSection() {
           {/* Visualizer Panel */}
           <div className="lg:col-span-7 bg-[#0A0713]/80 p-8 sm:p-12 flex flex-col justify-center items-center border-t lg:border-t-0 lg:border-l border-purple-500/20 min-h-[400px]">
 
-            {chartState === 'waiting' && (
+            {!kundli ? (
               <div className="text-center space-y-4 max-w-sm">
-                <div className="w-20 h-20 rounded-full bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mx-auto text-amber-300 shadow-inner">
-                  <span className="text-3xl animate-spin text-amber-300" style={{ display: 'inline-block', animationDuration: '10s' }}>⭐</span>
+                <div className="w-20 h-20 rounded-full bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mx-auto">
+                  <Icon name="star" className="w-11 h-11" />
                 </div>
-                <h3 className="text-lg font-serif font-bold text-white">Awaiting Alignment Values</h3>
-                <p className="text-xs text-purple-200/70 font-light leading-relaxed">
-                  Enter your physical parameters to activate the astrological projection matrix.
-                </p>
+                <h3 className="text-lg font-serif font-bold text-white">Your chart will appear here</h3>
+                <p className="text-sm text-purple-200/80">Fill in your birth details to begin.</p>
               </div>
-            )}
-
-            {chartState === 'calculating' && (
-              <div className="text-center space-y-4">
-                <div className="w-20 h-20 relative flex items-center justify-center mx-auto">
-                  <div className="absolute inset-0 rounded-full border-4 border-dashed border-amber-400/60 animate-spin" />
-                  <span className="text-3xl text-amber-300 animate-pulse">🧭</span>
-                </div>
-                <h3 className="text-lg font-serif text-amber-200 animate-pulse font-bold">Consulting Ephemeris Registers...</h3>
-              </div>
-            )}
-
-            {chartState === 'results' && natalData && (
-              <div className="w-full space-y-6">
-                <div className="flex items-center justify-between border-b border-purple-500/20 pb-3">
-                  <span className="text-xs uppercase tracking-widest text-amber-300 font-bold">✦ YOUR PROPORTIONAL ALIGNMENT</span>
-                  <button onClick={reset} className="text-xs text-rose-400 hover:text-rose-300 transition-colors uppercase font-bold tracking-wider">Re-calibrate</button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                  {/* SVG Chart Wheel */}
-                  <div className="flex justify-center">
-                    <svg
-                      className="w-60 h-60 transition-transform duration-1000 ease-out drop-shadow-[0_0_15px_rgba(245,158,11,0.2)]"
-                      style={{ transform: `rotate(${natalData.rotation}deg)` }}
-                      viewBox="0 0 200 200"
-                    >
-                      <circle cx="100" cy="100" r="95" fill="none" stroke="#F59E0B" strokeWidth="1" opacity="0.6" />
-                      <circle cx="100" cy="100" r="70" fill="none" stroke="#A855F7" strokeWidth="0.8" opacity="0.5" />
-                      <circle cx="100" cy="100" r="45" fill="none" stroke="#38BDF8" strokeDasharray="3,3" strokeWidth="0.8" opacity="0.5" />
-                      <line x1="100" y1="5" x2="100" y2="195" stroke="#F59E0B" strokeWidth="0.5" opacity="0.4" />
-                      <line x1="5" y1="100" x2="195" y2="100" stroke="#F59E0B" strokeWidth="0.5" opacity="0.4" />
-                      <line x1="33" y1="33" x2="167" y2="167" stroke="#A855F7" strokeWidth="0.4" strokeDasharray="1,1" opacity="0.4" />
-                      <line x1="167" y1="33" x2="33" y2="167" stroke="#A855F7" strokeWidth="0.4" strokeDasharray="1,1" opacity="0.4" />
-                      <circle cx="100" cy="40" r="4" fill="#F59E0B" />
-                      <line x1="100" y1="100" x2="100" y2="40" stroke="#F59E0B" strokeWidth="1" />
-                      <text x="100" y="32" fontSize="7" fill="#F59E0B" fontWeight="bold" textAnchor="middle">☉</text>
-                      <circle cx="150" cy="80" r="4" fill="#38BDF8" />
-                      <line x1="100" y1="100" x2="150" y2="80" stroke="#38BDF8" strokeWidth="1" />
-                      <text x="158" y="80" fontSize="7" fill="#38BDF8" fontWeight="bold" textAnchor="middle">☽</text>
-                      <circle cx="60" cy="130" r="4" fill="#C084FC" />
-                      <line x1="100" y1="100" x2="60" y2="130" stroke="#C084FC" strokeWidth="1" />
-                      <text x="52" y="136" fontSize="7" fill="#C084FC" fontWeight="bold" textAnchor="middle">ASC</text>
-                    </svg>
-                  </div>
-
-                  {/* Analysis */}
-                  <div className="space-y-4">
-                    <div className="space-y-2.5">
-                      {[
-                        { icon: '☀️', label: 'Sun:', value: natalData.sun },
-                        { icon: '🌙', label: 'Moon:', value: natalData.moon },
-                        { icon: '🧭', label: 'Ascendant:', value: natalData.asc },
-                      ].map(({ icon, label, value }) => (
-                        <div key={label} className="flex items-center gap-2 bg-stone-900/60 p-2.5 rounded-xl border border-purple-500/20">
-                          <span className="text-base">{icon}</span>
-                          <span className="text-xs text-purple-200 font-medium">{label}</span>
-                          <span className="text-xs font-bold text-amber-300">{value}</span>
+            ) : (
+              <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center" aria-live="polite">
+                <KundliChart kundli={kundli} />
+                <div>
+                  <h3 className="text-xl font-serif text-white mb-3">Your Kundli</h3>
+                  <dl className="divide-y divide-purple-500/25">
+                    {([
+                      ['moon', 'Moon sign (Rashi)', RASHIS[kundli.moon]],
+                      ['star', 'Nakshatra', `${kundli.nakshatra}, pada ${kundli.pada}`],
+                      ['compass', 'Lagna (Ascendant)', RASHIS[kundli.lagna]],
+                      ['sun', 'Sun sign', RASHIS[kundli.sun]],
+                    ] as [IconName, string, string][]).map(([icon, label, value]) => (
+                      <div key={label} className="flex items-center gap-3 py-3">
+                        <Icon name={icon} className="w-7 h-7" />
+                        <div>
+                          <dt className="text-sm text-purple-200">{label}</dt>
+                          <dd className="font-semibold text-amber-300">{value}</dd>
                         </div>
-                      ))}
-                    </div>
-                    <div className="p-4 bg-purple-950/60 rounded-xl border border-purple-500/30 text-xs text-purple-100 font-light leading-relaxed">
-                      <strong className="text-amber-300 font-bold block mb-1">Aura Spectrum Matrix:</strong> {natalData.summary}
-                    </div>
-                  </div>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                <div className="md:col-span-2 space-y-2 text-sm text-purple-200/90 leading-relaxed">
+                  {kundli.unsure.length > 0 && (
+                    <p className="text-amber-200">Your {kundli.unsure.join(' and ')} {kundli.unsure.length > 1 ? 'are' : 'is'} very close to the next sign, so a small difference in birth time or place can change it.</p>
+                  )}
+                  <p>Made with the Vedic (Lahiri) system, so your Sun sign can differ from the Western date-based sign. The numbers in the chart are signs, from 1 for Mesh to 12 for Meen.</p>
                 </div>
               </div>
             )}
